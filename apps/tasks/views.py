@@ -1,188 +1,174 @@
-
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from apps.projects.models import Project
-from apps.teams.models import Membership
 
+from .access import can_access_project, can_manage_task
 from .forms import TaskForm
-from .models import Task
+from .models import Task, TaskPriority, TaskStatus
 
 
-def is_project_member(user, project) -> bool:
-    if not user.is_authenticated:
-        return False
+def _get_project_for_user(request, project_pk):
+    project = get_object_or_404(Project, pk=project_pk)
 
-    if project.owner_id == user.pk:
-        return True
+    if not can_access_project(request.user, project):
+        raise PermissionDenied
 
-    return Membership.objects.filter(
-        team__project=project,
-        user=user,
-    ).exists()
+    return project
 
 
-def has_task_permission(user, permission: str) -> bool:
-    return user.is_staff and user.has_perm(permission)
-
-
-def get_accessible_project(request, project_id):
-    project = get_object_or_404(Project, pk=project_id)
-
-    if (
-        is_project_member(request.user, project)
-        or has_task_permission(request.user, "tasks.view_task")
-    ):
-        return project
-
-    raise PermissionDenied
-
-
-def get_accessible_task(request, task_id):
+def _get_task_for_user(request, pk, manage=False):
     task = get_object_or_404(
-        Task.objects.select_related("project", "assigned_to"),
-        pk=task_id,
+        Task.objects.select_related("project", "assignee", "created_by"),
+        pk=pk,
     )
 
-    get_accessible_project(request, task.project_id)
+    if not can_access_project(request.user, task.project):
+        raise PermissionDenied
+
+    if manage and not can_manage_task(request.user, task):
+        raise PermissionDenied
+
     return task
 
 
-def serialize_task(task) -> dict:
-    return {
-        "id": task.pk,
-        "project_id": task.project_id,
-        "title": task.title,
-        "description": task.description,
-        "assigned_to_id": task.assigned_to_id,
-        "status": task.status,
-        "priority": task.priority,
-        "due_date": (
-            task.due_date.isoformat()
-            if task.due_date else None
-        ),
-        "created_at": task.created_at.isoformat(),
-        "updated_at": task.updated_at.isoformat(),
-    }
+@login_required
+def my_tasks(request):
+    """Tasks assigned to the current user."""
+    tasks = Task.objects.filter(assignee=request.user).select_related("project")
+
+    status = request.GET.get("status")
+    if status in TaskStatus.values:
+        tasks = tasks.filter(status=status)
+
+    return render(
+        request,
+        "tasks/my_tasks.html",
+        {
+            "tasks": tasks,
+            "statuses": TaskStatus.choices,
+            "current_status": status,
+        },
+    )
 
 
 @login_required
-@require_http_methods(["GET"])
-def task_list(request, project_id):
-    project = get_accessible_project(request, project_id)
+def task_list(request, project_pk):
+    """All tasks of a project with optional filters (?status=&priority=&q=)."""
+    project = _get_project_for_user(request, project_pk)
 
-    tasks = Task.objects.filter(
-        project=project
-    ).order_by("-created_at")
+    tasks = project.tasks.select_related("assignee")
 
-    return JsonResponse({
-        "project_id": project.pk,
-        "tasks": [serialize_task(task) for task in tasks],
-    })
+    status = request.GET.get("status")
+    if status in TaskStatus.values:
+        tasks = tasks.filter(status=status)
 
+    priority = request.GET.get("priority")
+    if priority in TaskPriority.values:
+        tasks = tasks.filter(priority=priority)
 
-@login_required
-@require_http_methods(["GET"])
-def task_detail(request, task_id):
-    task = get_accessible_task(request, task_id)
-
-    return JsonResponse(serialize_task(task))
-
-
-@login_required
-@require_http_methods(["POST"])
-def task_create(request, project_id):
-    project = get_accessible_project(request, project_id)
-
-    if not (
-        project.owner_id == request.user.pk
-        or has_task_permission(request.user, "tasks.add_task")
-    ):
-        raise PermissionDenied
-
-    form = TaskForm(request.POST, project=project)
-
-    if not form.is_valid():
-        return JsonResponse(
-            {"errors": form.errors.get_json_data()},
-            status=400,
+    query = request.GET.get("q", "").strip()
+    if query:
+        tasks = tasks.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
         )
 
-    task = form.save(commit=False)
-    task.project = project
-    task.save()
-
-    return JsonResponse(serialize_task(task), status=201)
+    return render(
+        request,
+        "tasks/task_list.html",
+        {
+            "project": project,
+            "tasks": tasks,
+            "statuses": TaskStatus.choices,
+            "priorities": TaskPriority.choices,
+            "current_status": status,
+            "current_priority": priority,
+            "query": query,
+        },
+    )
 
 
 @login_required
-@require_http_methods(["POST"])
-def task_update(request, task_id):
-    task = get_accessible_task(request, task_id)
+@require_http_methods(["GET", "POST"])
+def task_create(request, project_pk):
+    project = _get_project_for_user(request, project_pk)
 
-    if not (
-        task.project.owner_id == request.user.pk
-        or has_task_permission(request.user, "tasks.change_task")
-    ):
-        raise PermissionDenied
+    # Project and creator are set before validation so Task.clean()
+    # can check the assignee / creator against the project.
+    task = Task(project=project, created_by=request.user)
+    form = TaskForm(request.POST or None, instance=task, project=project)
+
+    if request.method == "POST" and form.is_valid():
+        task = form.save()
+        return redirect("tasks:detail", pk=task.pk)
+
+    return render(
+        request,
+        "tasks/task_form.html",
+        {
+            "form": form,
+            "project": project,
+            "page_title": "Create task",
+        },
+    )
+
+
+@login_required
+def task_detail(request, pk):
+    task = _get_task_for_user(request, pk)
+
+    return render(
+        request,
+        "tasks/task_detail.html",
+        {
+            "task": task,
+            "can_manage": can_manage_task(request.user, task),
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def task_update(request, pk):
+    task = _get_task_for_user(request, pk, manage=True)
 
     form = TaskForm(
-        request.POST,
+        request.POST or None,
         instance=task,
         project=task.project,
     )
 
-    if not form.is_valid():
-        return JsonResponse(
-            {"errors": form.errors.get_json_data()},
-            status=400,
-        )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("tasks:detail", pk=task.pk)
 
-    task = form.save()
-    return JsonResponse(serialize_task(task))
-
-
-@login_required
-@require_http_methods(["POST"])
-def task_update_status(request, task_id):
-    task = get_accessible_task(request, task_id)
-
-    if not (
-        is_project_member(request.user, task.project)
-        or has_task_permission(request.user, "tasks.change_task")
-    ):
-        raise PermissionDenied
-
-    status = request.POST.get("status")
-
-    if status not in Task.Status.values:
-        return JsonResponse(
-            {"error": "Invalid task status."},
-            status=400,
-        )
-
-    task.status = status
-    task.save()
-
-    return JsonResponse(serialize_task(task))
+    return render(
+        request,
+        "tasks/task_form.html",
+        {
+            "form": form,
+            "task": task,
+            "project": task.project,
+            "page_title": "Edit task",
+        },
+    )
 
 
 @login_required
-@require_http_methods(["POST"])
-def task_delete(request, task_id):
-    task = get_accessible_task(request, task_id)
+@require_http_methods(["GET", "POST"])
+def task_delete(request, pk):
+    task = _get_task_for_user(request, pk, manage=True)
+    project_pk = task.project_id
 
-    if not (
-        task.project.owner_id == request.user.pk
-        or has_task_permission(request.user, "tasks.delete_task")
-    ):
-        raise PermissionDenied
+    if request.method == "POST":
+        task.delete()
+        return redirect("tasks:list", project_pk=project_pk)
 
-    task.delete()
-
-    return JsonResponse({
-        "message": "Task deleted successfully."
-    })
+    return render(
+        request,
+        "tasks/task_confirm_delete.html",
+        {"task": task},
+    )

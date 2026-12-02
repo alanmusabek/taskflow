@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 from decouple import config
+from celery.schedules import crontab
 
 SECRET_KEY = config(
     "SECRET_KEY",
@@ -156,3 +157,19 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+
+# REDIS
+REDIS_URL = config("REDIS_URL", default="REDIS://localhost:6379")
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": f"{REDIS_URL}/0",
+        "KEY_PREFIX": "taskflow",
+    }
+}
+
+
+# Celery
+CELERY_BROKER_URL = f"{REDIS_URL}/1"

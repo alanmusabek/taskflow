@@ -43,6 +43,7 @@ THIRD_PARTY_APPS = [
     "django_filters",
 ]
 CUSTOM_APPS = [
+    "apps.common",
     "apps.accounts",
     "apps.projects",
     "apps.teams",

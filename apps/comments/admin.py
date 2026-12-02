@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.text import Truncator
 
-from .models import Comment
+from .models import Comment, Mention, Reaction
 
 
 @admin.register(Comment)
@@ -24,3 +24,22 @@ class CommentAdmin(admin.ModelAdmin):
     @admin.display(description="Content")
     def short_content(self, obj: Comment) -> str:
         return Truncator(obj.content).chars(60)
+
+
+@admin.register(Mention)
+class MentionAdmin(admin.ModelAdmin):
+    list_display = ("id", "comment", "user", "created_at")
+    raw_id_fields = ("comment", "user")
+    readonly_fields = ("created_at",)
+    list_select_related = ("comment", "user")
+    search_fields = ("user__email",)
+
+
+@admin.register(Reaction)
+class ReactionAdmin(admin.ModelAdmin):
+    list_display = ("id", "comment", "user", "kind", "created_at")
+    list_filter = ("kind",)
+    raw_id_fields = ("comment", "user")
+    readonly_fields = ("created_at",)
+    list_select_related = ("comment", "user")
+    search_fields = ("user__email",)

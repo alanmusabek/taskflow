@@ -1,0 +1,58 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TaskFlow comments\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: apps/comments/serializers.py
+msgid "Task cannot be changed."
+msgstr "Задачу нельзя изменить."
+
+#: apps/comments/serializers.py
+msgid "You have no access to this task."
+msgstr "У вас нет доступа к этой задаче."
+
+#: apps/comments/serializers.py
+msgid "Comment cannot be empty."
+msgstr "Комментарий не может быть пустым."
+
+#: apps/comments/permissions.py
+msgid "You are not a participant of this project."
+msgstr "Вы не являетесь участником этого проекта."
+
+#: apps/comments/permissions.py
+msgid "Only the author or a project admin can change this comment."
+msgstr ""
+"Изменять этот комментарий может только автор или администратор проекта."
+
+#: apps/comments/views.py
+msgid "Query parameter 'task' is required."
+msgstr "Параметр запроса 'task' обязателен."
+
+#: apps/comments/tasks.py
+msgid "%(author)s mentioned you"
+msgstr "%(author)s упомянул(а) вас"
+
+#: apps/comments/tasks.py
+msgid "Task «%(task)s»: %(text)s"
+msgstr "Задача «%(task)s»: %(text)s"
+
+#: apps/comments/tasks.py
+msgid "New comment on «%(task)s»"
+msgstr "Новый комментарий к задаче «%(task)s»"
+
+#: apps/comments/tasks.py
+msgid "Daily comments digest"
+msgstr "Ежедневная сводка комментариев"
+
+#: apps/comments/tasks.py
+msgid "%(count)d new comment on your tasks in the last 24 hours."
+msgid_plural "%(count)d new comments on your tasks in the last 24 hours."
+msgstr[0] "%(count)d новый комментарий к вашим задачам за последние 24 часа."
+msgstr[1] "%(count)d новых комментария к вашим задачам за последние 24 часа."
+msgstr[2] "%(count)d новых комментариев к вашим задачам за последние 24 часа."
+msgstr[3] "%(count)d новых комментария к вашим задачам за последние 24 часа."

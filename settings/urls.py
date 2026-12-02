@@ -7,5 +7,5 @@ urlpatterns = [
     path("api/accounts/", include("apps.accounts.extras.urls")),
     path("projects/", include("apps.projects.urls")),
     path("tasks/", include("apps.tasks.urls")),
-    path("comments/", include("apps.comments.urls"))
+    path("api/comments/", include("apps.comments.urls")),
 ]

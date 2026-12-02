@@ -55,10 +55,10 @@ INSTALLED_APPS = BASE_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 
 # Django REST Framework
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.simplejwt.authentication.JWTAuthentication",
-    },
+    ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
@@ -161,7 +161,7 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 # REDIS
-REDIS_URL = config("REDIS_URL", default="REDIS://localhost:6379")
+REDIS_URL = config("REDIS_URL", default="redis://localhost:6379")
 
 CACHES = {
     "default": {

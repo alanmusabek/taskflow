@@ -72,7 +72,7 @@ def rate_limit(scope: str = "user_or_ip", rate: str = "60/m"):
                 response = JsonResponse(
                     {
                         "detail": _(
-                            "Too many requests. Try again in %(seconds)s seconds"
+                            "Too many requests. Try again in %(seconds)s seconds."
                         ) % {"seconds": retry_after}
                     },
                     status=429,
@@ -81,7 +81,7 @@ def rate_limit(scope: str = "user_or_ip", rate: str = "60/m"):
                 response["Retry-After"] = str(retry_after)
                 return response
 
-            return view_func
+            return view_func(*args, **kwargs)
 
         return wrapper
 

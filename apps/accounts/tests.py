@@ -1,431 +1,327 @@
+import re
+from datetime import timedelta
+from types import SimpleNamespace
 
-from django.contrib import admin
-from django.contrib.auth import get_user_model
-from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.core import mail
+from django.core.cache import cache
 from django.urls import reverse
+from django.utils import timezone
+from rest_framework.test import APITestCase
 
 from .models import User
+from .permissions import IsAccountOwnerOrAdmin
+from .services import get_user_language, language_cache_key
+from .tasks import delete_unverified_users
+
+PASSWORD = "SecurePassword123!"
 
 
-class UserModelTests(TestCase):
-    def test_custom_user_model_is_configured(self) -> None:
-        self.assertIs(get_user_model(), User)
-        self.assertEqual(User.USERNAME_FIELD, "email")
-        self.assertIsNone(User.username)
+class BaseTestCase(APITestCase):
+    def setUp(self) -> None:
+        cache.clear()  # reset OTP codes, blacklist and rate-limit counters
 
-    def test_create_user(self) -> None:
-        user = User.objects.create_user(
-            email="user@example.com",
-            password="SecurePassword123!",
+    def create_user(self, email="user@example.com", verified=True, **extra) -> User:
+        return User.objects.create_user(
+            email=email,
+            password=PASSWORD,
             first_name="John",
             last_name="Smith",
+            is_email_verified=verified,
+            **extra,
         )
 
-        self.assertEqual(user.email, "user@example.com")
-        self.assertEqual(user.first_name, "John")
-        self.assertEqual(user.last_name, "Smith")
-        self.assertTrue(user.check_password("SecurePassword123!"))
-        self.assertNotEqual(user.password, "SecurePassword123!")
-        self.assertFalse(user.is_staff)
-        self.assertFalse(user.is_superuser)
-
-    def test_email_is_normalized(self) -> None:
-        user = User.objects.create_user(
-            email="USER@EXAMPLE.COM",
-            password="SecurePassword123!",
+    def login(self, email="user@example.com", password=PASSWORD):
+        return self.client.post(
+            reverse("login"),
+            {"email": email, "password": password},
+            format="json",
         )
 
-        self.assertEqual(user.email, "USER@example.com")
+    def last_code(self) -> str:
+        return re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
+
+
+class UserModelTests(BaseTestCase):
+    def test_new_user_defaults(self) -> None:
+        user = User.objects.create_user(email="new@example.com", password=PASSWORD)
+
+        self.assertEqual(user.preferred_language, "en")
+        self.assertFalse(user.is_email_verified)
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_superuser_is_verified(self) -> None:
+        admin = User.objects.create_superuser(email="admin@example.com", password=PASSWORD)
+
+        self.assertTrue(admin.is_email_verified)
+        self.assertTrue(admin.is_staff)
 
     def test_email_is_required(self) -> None:
         with self.assertRaises(ValueError):
-            User.objects.create_user(
-                email="",
-                password="SecurePassword123!",
-            )
-
-    def test_duplicate_email_is_rejected(self) -> None:
-        User.objects.create_user(
-            email="duplicate@example.com",
-            password="SecurePassword123!",
-        )
-
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                User.objects.create_user(
-                    email="duplicate@example.com",
-                    password="AnotherPassword123!",
-                )
-
-    def test_create_superuser(self) -> None:
-        user = User.objects.create_superuser(
-            email="admin@example.com",
-            password="SecurePassword123!",
-        )
-
-        self.assertTrue(user.is_staff)
-        self.assertTrue(user.is_superuser)
-        self.assertTrue(user.is_active)
-
-    def test_superuser_requires_staff_permission(self) -> None:
-        with self.assertRaises(ValueError):
-            User.objects.create_superuser(
-                email="admin@example.com",
-                password="SecurePassword123!",
-                is_staff=False,
-            )
-
-    def test_superuser_requires_superuser_permission(self) -> None:
-        with self.assertRaises(ValueError):
-            User.objects.create_superuser(
-                email="admin@example.com",
-                password="SecurePassword123!",
-                is_superuser=False,
-            )
-
-    def test_user_string_representation(self) -> None:
-        user = User.objects.create_user(
-            email="user@example.com",
-            password="SecurePassword123!",
-        )
-
-        self.assertEqual(str(user), "user@example.com")
+            User.objects.create_user(email="", password=PASSWORD)
 
 
-class RegistrationTests(TestCase):
-    def setUp(self) -> None:
-        self.url = reverse("register")
+class RegistrationTests(BaseTestCase):
+    url = reverse("user-list")
+    data = {
+        "email": "new@example.com",
+        "first_name": "John",
+        "last_name": "Smith",
+        "preferred_language": "ru",
+        "password": PASSWORD,
+        "password_confirm": PASSWORD,
+    }
 
-        self.valid_data = {
-            "email": "newuser@example.com",
-            "first_name": "John",
-            "last_name": "Smith",
-            "password1": "SecurePassword123!",
-            "password2": "SecurePassword123!",
-        }
-
-    def test_successful_registration(self) -> None:
-        response = self.client.post(
-            self.url,
-            self.valid_data,
-        )
+    def test_register_creates_unverified_user_and_sends_code(self) -> None:
+        response = self.client.post(self.url, self.data, format="json")
 
         self.assertEqual(response.status_code, 201)
+        self.assertNotIn("password", response.json())
+        user = User.objects.get(email="new@example.com")
+        self.assertFalse(user.is_email_verified)
+        self.assertEqual(len(mail.outbox), 1)
 
-        data = response.json()
+    def test_duplicate_email_is_rejected(self) -> None:
+        self.create_user(email="new@example.com")
 
-        self.assertEqual(data["email"], "newuser@example.com")
-        self.assertEqual(data["first_name"], "John")
-        self.assertEqual(data["last_name"], "Smith")
-        self.assertIn("id", data)
-        self.assertNotIn("password", data)
-
-        user = User.objects.get(
-            email="newuser@example.com",
-        )
-
-        self.assertTrue(
-            user.check_password("SecurePassword123!")
-        )
-
-    def test_registration_with_duplicate_email(self) -> None:
-        User.objects.create_user(
-            email="newuser@example.com",
-            password="SecurePassword123!",
-        )
-
-        response = self.client.post(
-            self.url,
-            self.valid_data,
-        )
+        response = self.client.post(self.url, self.data, format="json")
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.json()["errors"])
-        self.assertEqual(User.objects.count(), 1)
+        self.assertIn("email", response.json())
 
-    def test_registration_with_mismatched_passwords(self) -> None:
-        data = self.valid_data.copy()
-        data["password2"] = "DifferentPassword123!"
+    def test_passwords_must_match(self) -> None:
+        data = {**self.data, "password_confirm": "Different123!"}
 
-        response = self.client.post(self.url, data)
+        response = self.client.post(self.url, data, format="json")
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("errors", response.json())
-        self.assertEqual(User.objects.count(), 0)
+        self.assertIn("password_confirm", response.json())
 
-    def test_registration_with_missing_email(self) -> None:
-        data = self.valid_data.copy()
-        data["email"] = ""
+    def test_weak_password_is_rejected(self) -> None:
+        data = {**self.data, "password": "123", "password_confirm": "123"}
 
-        response = self.client.post(self.url, data)
+        response = self.client.post(self.url, data, format="json")
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.json()["errors"])
-
-    def test_registration_rejects_weak_password(self) -> None:
-        data = self.valid_data.copy()
-        data["password1"] = "123"
-        data["password2"] = "123"
-
-        response = self.client.post(self.url, data)
-
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("errors", response.json())
-        self.assertFalse(
-            User.objects.filter(
-                email="newuser@example.com"
-            ).exists()
-        )
-
-    def test_registration_requires_post(self) -> None:
-        response = self.client.get(self.url)
-
-        self.assertEqual(response.status_code, 405)
+        self.assertIn("password", response.json())
 
 
-class AuthenticationTests(TestCase):
+class EmailVerificationTests(BaseTestCase):
     def setUp(self) -> None:
-        self.user = User.objects.create_user(
-            email="user@example.com",
-            password="SecurePassword123!",
-            first_name="John",
-            last_name="Smith",
-        )
+        super().setUp()
+        self.client.post(reverse("user-list"), RegistrationTests.data, format="json")
 
-        self.login_url = reverse("login")
-        self.logout_url = reverse("logout")
-        self.profile_url = reverse("profile")
-
-    def test_successful_login(self) -> None:
+    def test_correct_code_verifies_email(self) -> None:
         response = self.client.post(
-            self.login_url,
-            {
-                "email": "user@example.com",
-                "password": "SecurePassword123!",
-            },
+            reverse("verify-email"),
+            {"email": "new@example.com", "code": self.last_code()},
+            format="json",
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json()["user_id"],
-            self.user.pk,
-        )
+        self.assertTrue(User.objects.get(email="new@example.com").is_email_verified)
+        self.assertEqual(len(mail.outbox), 2)  # code + welcome email
 
-        self.assertEqual(
-            str(self.client.session["_auth_user_id"]),
-            str(self.user.pk),
-        )
-
-    def test_login_with_wrong_password(self) -> None:
+    def test_wrong_code_is_rejected(self) -> None:
         response = self.client.post(
-            self.login_url,
-            {
-                "email": "user@example.com",
-                "password": "WrongPassword123!",
-            },
-        )
-
-        self.assertEqual(response.status_code, 401)
-        self.assertIn("error", response.json())
-        self.assertNotIn(
-            "_auth_user_id",
-            self.client.session,
-        )
-
-    def test_login_with_unknown_email(self) -> None:
-        response = self.client.post(
-            self.login_url,
-            {
-                "email": "unknown@example.com",
-                "password": "SecurePassword123!",
-            },
-        )
-
-        self.assertEqual(response.status_code, 401)
-
-    def test_inactive_user_cannot_login(self) -> None:
-        self.user.is_active = False
-        self.user.save()
-
-        response = self.client.post(
-            self.login_url,
-            {
-                "email": "user@example.com",
-                "password": "SecurePassword123!",
-            },
-        )
-
-        self.assertEqual(response.status_code, 401)
-
-    def test_successful_logout(self) -> None:
-        self.client.force_login(self.user)
-
-        response = self.client.post(self.logout_url)
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json()["message"],
-            "Logout successful.",
-        )
-        self.assertNotIn(
-            "_auth_user_id",
-            self.client.session,
-        )
-
-    def test_logout_requires_post(self) -> None:
-        self.client.force_login(self.user)
-
-        response = self.client.get(self.logout_url)
-
-        self.assertEqual(response.status_code, 405)
-        self.assertIn(
-            "_auth_user_id",
-            self.client.session,
-        )
-
-    def test_profile_requires_authentication(self) -> None:
-        response = self.client.get(self.profile_url)
-
-        # Current login_required behavior redirects anonymous users.
-        self.assertEqual(response.status_code, 302)
-
-    def test_login_requires_post(self) -> None:
-        response = self.client.get(self.login_url)
-
-        self.assertEqual(response.status_code, 405)
-
-
-class ProfileTests(TestCase):
-    def setUp(self) -> None:
-        self.user = User.objects.create_user(
-            email="user@example.com",
-            password="SecurePassword123!",
-            first_name="John",
-            last_name="Smith",
-        )
-
-        self.profile_url = reverse("profile")
-        self.update_url = reverse("profile-update")
-
-        self.client.force_login(self.user)
-
-    def test_get_profile(self) -> None:
-        response = self.client.get(self.profile_url)
-
-        self.assertEqual(response.status_code, 200)
-
-        data = response.json()
-
-        self.assertEqual(data["id"], self.user.pk)
-        self.assertEqual(data["email"], self.user.email)
-        self.assertEqual(data["first_name"], "John")
-        self.assertEqual(data["last_name"], "Smith")
-        self.assertNotIn("password", data)
-
-    def test_update_profile(self) -> None:
-        response = self.client.post(
-            self.update_url,
-            {
-                "first_name": "Michael",
-                "last_name": "Johnson",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-
-        self.user.refresh_from_db()
-
-        self.assertEqual(self.user.first_name, "Michael")
-        self.assertEqual(self.user.last_name, "Johnson")
-
-    def test_profile_update_cannot_change_email(self) -> None:
-        response = self.client.post(
-            self.update_url,
-            {
-                "first_name": "Michael",
-                "last_name": "Johnson",
-                "email": "hacker@example.com",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-
-        self.user.refresh_from_db()
-
-        self.assertEqual(
-            self.user.email,
-            "user@example.com",
-        )
-
-    def test_profile_update_cannot_change_password(self) -> None:
-        response = self.client.post(
-            self.update_url,
-            {
-                "first_name": "Michael",
-                "last_name": "Johnson",
-                "password": "ChangedPassword123!",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-
-        self.user.refresh_from_db()
-
-        self.assertTrue(
-            self.user.check_password("SecurePassword123!")
-        )
-
-    def test_profile_update_requires_post(self) -> None:
-        response = self.client.get(self.update_url)
-
-        self.assertEqual(response.status_code, 405)
-
-    def test_profile_update_requires_authentication(self) -> None:
-        self.client.logout()
-
-        response = self.client.post(
-            self.update_url,
-            {
-                "first_name": "Unauthorized",
-                "last_name": "User",
-            },
-        )
-
-        self.assertEqual(response.status_code, 302)
-
-        self.user.refresh_from_db()
-        self.assertEqual(self.user.first_name, "John")
-
-    def test_invalid_profile_update(self) -> None:
-        response = self.client.post(
-            self.update_url,
-            {
-                "first_name": "A" * 151,
-                "last_name": "Smith",
-            },
+            reverse("verify-email"),
+            {"email": "new@example.com", "code": "000000"},
+            format="json",
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn(
-            "first_name",
-            response.json()["errors"],
+        self.assertFalse(User.objects.get(email="new@example.com").is_email_verified)
+
+    def test_resend_code_sends_new_email(self) -> None:
+        response = self.client.post(
+            reverse("resend-code"), {"email": "new@example.com"}, format="json"
         )
 
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 2)
+
+
+class LoginLogoutTests(BaseTestCase):
+    def test_verified_user_gets_tokens(self) -> None:
+        self.create_user()
+
+        response = self.login()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("access", response.json())
+        self.assertIn("refresh", response.json())
+
+    def test_unverified_user_cannot_login(self) -> None:
+        self.create_user(verified=False)
+
+        self.assertEqual(self.login().status_code, 403)
+
+    def test_wrong_password(self) -> None:
+        self.create_user()
+
+        self.assertEqual(self.login(password="Wrong123!").status_code, 401)
+
+    def test_logout_blacklists_tokens_in_redis(self) -> None:
+        self.create_user()
+        tokens = self.login().json()
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
+
+        response = self.client.post(reverse("logout"), {"refresh": tokens["refresh"]}, format="json")
+        self.assertEqual(response.status_code, 204)
+
+        # The old access token no longer works.
+        self.assertEqual(self.client.get(reverse("user-me")).status_code, 401)
+
+        # The old refresh token no longer works.
+        self.client.credentials()
+        response = self.client.post(reverse("token-refresh"), {"refresh": tokens["refresh"]}, format="json")
+        self.assertEqual(response.status_code, 401)
+
+
+class UserCrudTests(BaseTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.user = self.create_user()
+        self.other = self.create_user(email="other@example.com")
+        self.client.force_authenticate(self.user)
+
+    def test_me(self) -> None:
+        response = self.client.get(reverse("user-me"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email"], "user@example.com")
+
+    def test_user_sees_only_own_account(self) -> None:
+        response = self.client.get(reverse("user-list"))
+
+        emails = [user["email"] for user in response.json()["results"]]
+        self.assertEqual(emails, ["user@example.com"])
+
+    def test_staff_sees_everyone(self) -> None:
+        self.client.force_authenticate(self.create_user(email="staff@example.com", is_staff=True))
+
+        response = self.client.get(reverse("user-list"))
+
+        self.assertEqual(response.json()["count"], 3)
+
+    def test_update_name_and_language(self) -> None:
+        response = self.client.patch(
+            reverse("user-detail", args=[self.user.pk]),
+            {"first_name": "Alan", "preferred_language": "kk", "email": "hack@example.com"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.first_name, "John")
+        self.assertEqual(self.user.first_name, "Alan")
+        self.assertEqual(self.user.email, "user@example.com")  # email is read-only
+        self.assertEqual(cache.get(language_cache_key(self.user.pk)), "kk")
+
+    def test_cannot_update_other_user(self) -> None:
+        response = self.client.patch(
+            reverse("user-detail", args=[self.other.pk]), {"first_name": "X"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_delete_deactivates_account(self) -> None:
+        response = self.client.delete(reverse("user-detail", args=[self.user.pk]))
+
+        self.assertEqual(response.status_code, 204)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_active)
+
+    def test_anonymous_is_rejected(self) -> None:
+        self.client.force_authenticate(None)
+
+        self.assertEqual(self.client.get(reverse("user-me")).status_code, 401)
 
 
-class UserAdminTests(TestCase):
-    def test_user_model_registered_in_admin(self) -> None:
-        self.assertIn(User, admin.site._registry)
+class PermissionTests(BaseTestCase):
+    def test_object_permission(self) -> None:
+        user = self.create_user()
+        other = self.create_user(email="other@example.com")
+        staff = self.create_user(email="staff@example.com", is_staff=True)
+        permission = IsAccountOwnerOrAdmin()
 
-    def test_admin_searches_by_email(self) -> None:
-        user_admin = admin.site._registry[User]
+        def allowed(request_user, obj) -> bool:
+            request = SimpleNamespace(user=request_user)
+            return permission.has_object_permission(request, None, obj)
 
-        self.assertIn("email", user_admin.search_fields)
+        self.assertTrue(allowed(user, user))
+        self.assertFalse(allowed(user, other))
+        self.assertTrue(allowed(staff, other))
 
-    def test_admin_displays_email(self) -> None:
-        user_admin = admin.site._registry[User]
 
-        self.assertIn("email", user_admin.list_display)
+class PasswordResetTests(BaseTestCase):
+    def test_reset_password_with_code(self) -> None:
+        self.create_user()
+
+        self.client.post(reverse("password-reset"), {"email": "user@example.com"}, format="json")
+        response = self.client.post(
+            reverse("password-reset-confirm"),
+            {"email": "user@example.com", "code": self.last_code(), "new_password": "BrandNewPass123!"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.login(password="BrandNewPass123!").status_code, 200)
+
+    def test_unknown_email_gets_same_answer(self) -> None:
+        response = self.client.post(reverse("password-reset"), {"email": "nobody@example.com"}, format="json")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class LanguageTests(BaseTestCase):
+    def test_language_from_query_parameter(self) -> None:
+        response = self.login(email="nobody@example.com", password="x")
+
+        self.assertEqual(response["Content-Language"], "en")
+        response = self.client.post(
+            reverse("login") + "?lang=ru",
+            {"email": "nobody@example.com", "password": "x"},
+            format="json",
+        )
+        self.assertEqual(response["Content-Language"], "ru")
+        self.assertEqual(response.json()["detail"], "Неверный email или пароль.")
+
+    def test_language_from_user_profile(self) -> None:
+        self.create_user(preferred_language="kk")
+        access = self.login().json()["access"]
+
+        response = self.client.get(reverse("user-me"), HTTP_AUTHORIZATION=f"Bearer {access}")
+
+        self.assertEqual(response["Content-Language"], "kk")
+
+    def test_language_is_cached(self) -> None:
+        user = self.create_user(preferred_language="ru")
+
+        self.assertEqual(get_user_language(user.pk), "ru")
+        with self.assertNumQueries(0):
+            self.assertEqual(get_user_language(user.pk), "ru")
+
+
+class RateLimitTests(BaseTestCase):
+    def test_login_is_limited_to_5_per_minute(self) -> None:
+        for _ in range(5):
+            self.login(password="Wrong123!")
+
+        response = self.login(password="Wrong123!")
+
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Retry-After", response)
+
+
+class CeleryTaskTests(BaseTestCase):
+    def test_delete_unverified_users(self) -> None:
+        old = timezone.now() - timedelta(days=8)
+        self.create_user(email="old@example.com", verified=False, date_joined=old)
+        self.create_user(email="new@example.com", verified=False)
+        self.create_user(email="verified@example.com", date_joined=old)
+
+        deleted = delete_unverified_users()
+
+        self.assertEqual(deleted, 1)
+        self.assertFalse(User.objects.filter(email="old@example.com").exists())
+        self.assertEqual(User.objects.count(), 2)

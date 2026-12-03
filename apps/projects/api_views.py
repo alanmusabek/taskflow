@@ -1,11 +1,17 @@
 from django.db.models.deletion import ProtectedError
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status, viewsets
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.decorators import action
+
+from apps.common.ratelimit import rate_limit
+from apps.tasks.models import TaskStatus
 
 from .serializers import MilestoneSerializer, ProjectLinkSerializer, ProjectSerializer
-from .services import visible_projects
+from .serializers import ProjectStatusSerializer, TransferOwnershipSerializer
+from .services import visible_projects, get_project_members, get_project_stats
 
 class ProjectViewset(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
@@ -28,6 +34,57 @@ class ProjectViewset(viewsets.ModelViewSet):
                 {"detail": _("Delete the tasks of this project first.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+    def check_owner(self, project) -> None:
+        user = self.request.user
+        if project.owner_id != user.pk and not user.is_staff:
+            raise PermissionDenied(_("Only the project owner can do this."))
+
+    @rate_limit(scope="user", rate="10/m")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @action(detail=True, methods=["get"])
+    @rate_limit(scope="user", rate="30/m")
+    def stats(self, request, pk=None):
+        return Response(get_project_stats(self.get_object()))
+
+    @action(detail=True, methods=["get"])
+    @rate_limit(scope="user", rate="10/m")
+    def report(self, request, pk=None):
+        project = self.get_object()
+        today = timezone.localdate()
+        overdue = project.tasks.filter(due_date__lt=today).exclude(status=TaskStatus.DONE)
+        open_milestones = project.milestones.filter(is_completed=False)
+        return Response({
+            "project": ProjectSerializer(project).data,
+            "stats": get_project_stats(project),
+            "overdue_tasks": list(overdue.values("id", "title", "due_date")),
+            "open_milestones": list(open_milestones.values("id", "title", "due_date")),
+        })
+
+    @action(detail=True, methods=["get"])
+    def members(self, request, pk=None):
+        return Response(get_project_members(self.get_object()))
+
+    @action(detail=True, methods=["post"], url_path="change-status")
+    def change_status(self, request, pk=None):
+        project = self.get_object()
+        self.check_owner(project)
+        serializer = ProjectStatusSerializer(project, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(ProjectSerializer(project).data)
+
+    @action(detail=True, methods=["post"], url_path="transfer-ownership")
+    def transfer_ownership(self, request, pk=None):
+        project = self.get_object()
+        self.check_owner(project)
+        serializer = TransferOwnershipSerializer(data=request.data, context={"project": project})
+        serializer.is_valid(raise_exception=True)
+        project.owner = serializer.validated_data["user"]
+        project.save()
+        return Response(ProjectSerializer(project).data)
 
 class ProjectItemViewSet(viewsets.ModelViewSet):
     """Members can read. Only the project owner can change."""

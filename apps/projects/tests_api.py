@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
+from django.core.cache import cache
 
 from apps.teams.models import Membership, Team
+from apps.tasks.models import Task, TaskStatus
 
 from .models import Milestone, Project, ProjectLink
 
@@ -39,3 +41,46 @@ class MilestoneAndLinkTests(APITestCase):
         data = {"project": self.project.pk, "title": "GitHub", "url": "https://github.com/x"}
         self.assertEqual(self.client.post("/api/project-links/", data).status_code, 201)
         self.assertEqual(self.client.post("/api/project-links/", data).status_code, 400)
+
+class BusinessEndpointTests(APITestCase):
+    def setUp(self) -> None:
+            cache.clear()
+            self.owner = User.objects.create_user(email="owner@example.com", password="Pass12345!")
+            self.member = User.objects.create_user(email="member@example.com", password="Pass12345!")
+            self.project = Project.objects.create(name="TaskFlow", owner=self.owner)
+            team = Team.objects.create(name="Backend", project=self.project)
+            Membership.objects.create(team=team, user=self.member)
+            self.client.force_authenticate(self.owner)
+            self.url = f"/api/projects/{self.project.pk}/"
+
+    def test_stats_are_cached_and_reset(self) -> None:
+            Task.objects.create(title="Done", project=self.project, created_by=self.owner, status=TaskStatus.DONE)
+            self.assertEqual(self.client.get(self.url + "stats/").json()["tasks_total"], 1)
+            Task.objects.create(title="Open", project=self.project, created_by=self.owner)
+            stats = self.client.get(self.url + "stats/").json()
+            self.assertEqual(stats["tasks_total"], 2)
+            self.assertEqual(stats["progress"], 50)
+    
+    def test_allowed_status_change(self) -> None:
+        response = self.client.post(self.url + "change-status/", {"status": "Active"})
+        self.assertEqual(response.status_code, 200)
+    
+    def test_not_allowed_status_change(self) -> None:
+        response = self.client.post(self.url + "change-status/", {"status": "Completed"})
+        self.assertEqual(response.status_code, 400)
+    
+    def test_members_list(self) -> None:
+        response = self.client.get(self.url + "members/")
+        self.assertEqual(len(response.json()), 2)
+    
+    def test_transfer_ownership_to_member(self) -> None:
+        response = self.client.post(self.url + "transfer-ownership/", {"user": self.member.pk})
+        self.assertEqual(response.status_code, 200)
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.owner, self.member)
+    
+    def test_cannot_transfer_to_stranger(self) -> None:
+        stranger = User.objects.create_user(email="stranger@example.com", password="Pass12345!")
+        response = self.client.post(self.url + "transfer-ownership/", {"user": stranger.pk})
+        self.assertEqual(response.status_code, 400) 
+    

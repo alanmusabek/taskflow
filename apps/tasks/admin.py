@@ -2,7 +2,7 @@ from django.contrib.admin import ModelAdmin, register
 from django.core.handlers.wsgi import WSGIRequest
 
 from apps.tasks.forms import TaskAdminForm
-from apps.tasks.models import Task
+from apps.tasks.models import Label, Task, TimeEntry
 
 
 @register(Task)
@@ -63,6 +63,7 @@ class TaskAdmin(ModelAdmin):
                     ("status", "priority"),
                     "assignee",
                     "due_date",
+                    "labels",
                 )
             },
         ),
@@ -91,3 +92,21 @@ class TaskAdmin(ModelAdmin):
                 "created_by",
             ) + self.readonly_fields
         return self.readonly_fields
+
+
+@register(Label)
+class LabelAdmin(ModelAdmin):
+    """Label admin class configuration."""
+
+    list_display = ("id", "name", "color", "project")
+    list_filter = ("project",)
+    search_fields = ("name",)
+
+
+@register(TimeEntry)
+class TimeEntryAdmin(ModelAdmin):
+    """TimeEntry admin class configuration."""
+
+    list_display = ("id", "task", "user", "minutes", "spent_on")
+    list_filter = ("spent_on",)
+    list_select_related = ("task", "user")

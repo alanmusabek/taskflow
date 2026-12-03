@@ -180,4 +180,9 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    "projects-deadline-reminders": {
+        "task": "apps.projects.tasks.send_deadline_reminders",
+        "schedule": crontab(hour=4, minute=0), # 09:00 in Kazakhstan
+    }
+}

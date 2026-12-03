@@ -1,4 +1,5 @@
 from django.db.models.deletion import ProtectedError
+from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status, viewsets
@@ -12,6 +13,7 @@ from apps.tasks.models import TaskStatus
 from .serializers import MilestoneSerializer, ProjectLinkSerializer, ProjectSerializer
 from .serializers import ProjectStatusSerializer, TransferOwnershipSerializer
 from .services import visible_projects, get_project_members, get_project_stats
+from .tasks import email_project_report, notify_status_changed
 
 class ProjectViewset(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
@@ -74,6 +76,7 @@ class ProjectViewset(viewsets.ModelViewSet):
         serializer = ProjectStatusSerializer(project, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        transaction.on_commit(lambda: notify_status_changed.delay(project.pk))
         return Response(ProjectSerializer(project).data)
 
     @action(detail=True, methods=["post"], url_path="transfer-ownership")
@@ -85,6 +88,17 @@ class ProjectViewset(viewsets.ModelViewSet):
         project.owner = serializer.validated_data["user"]
         project.save()
         return Response(ProjectSerializer(project).data)
+
+    @action(detail=True, methods=["post"], url_path="email-report")
+    @rate_limit(scope="user", rate="5/m")
+    def email_report(self, request, pk = None):
+        project = self.get_object()
+        email = request.user.email
+        transaction.on_commit(lambda: email_project_report.delay(project.pk, email))
+        return Response(
+            {"detail": _("The report will be sent to your email.")},
+            status=status.HTTP_202_ACCEPTED,
+        )
 
 class ProjectItemViewSet(viewsets.ModelViewSet):
     """Members can read. Only the project owner can change."""

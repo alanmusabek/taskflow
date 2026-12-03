@@ -1,10 +1,14 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 from django.core.cache import cache
+from django.core import mail
+from django.utils import timezone
+from datetime import timedelta
 
 from apps.teams.models import Membership, Team
 from apps.tasks.models import Task, TaskStatus
 
+from .tasks import email_project_report, notify_status_changed, send_deadline_reminders
 from .models import Milestone, Project, ProjectLink
 
 User = get_user_model()
@@ -83,4 +87,28 @@ class BusinessEndpointTests(APITestCase):
         stranger = User.objects.create_user(email="stranger@example.com", password="Pass12345!")
         response = self.client.post(self.url + "transfer-ownership/", {"user": stranger.pk})
         self.assertEqual(response.status_code, 400) 
-    
+
+class CeleryTaskTests(APITestCase):
+    def setUp(self) -> None:
+        self.owner = User.objects.create_user(email="owner@example.com", password="Pass12345!")
+        self.member = User.objects.create_user(email="member@example.com", password="Pass12345!")
+        self.project = Project.objects.create(name="TaskFlow", owner=self.owner)
+        team = Team.objects.create(name="Backend", project=self.project)
+        Membership.objects.create(team=team, user=self.member)
+
+    def test_deadline_reminder(self) -> None:
+        self.project.deadline = timezone.localdate() + timedelta(days=2)
+        self.project.save()
+        self.assertEqual(send_deadline_reminders(), 1)
+        self.assertEqual(mail.outbox[0].to, [self.owner.email])
+
+    def test_status_change_email(self) -> None:
+        self.assertEqual(notify_status_changed(self.project.pk), 2)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_report_csv(self) -> None:
+        Task.objects.create(title="Login page", project=self.project, created_by=self.owner)
+        email_project_report(self.project.pk, self.owner.email)
+        name, content, mimetype = mail.outbox[0].attachments[0]
+        self.assertEqual(mimetype, "text/csv")
+        self.assertIn("Login page", content)

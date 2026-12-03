@@ -112,3 +112,31 @@ class CeleryTaskTests(APITestCase):
         name, content, mimetype = mail.outbox[0].attachments[0]
         self.assertEqual(mimetype, "text/csv")
         self.assertIn("Login page", content)
+
+class ProjectPermissionTests(APITestCase):
+    def setUp(self) -> None:
+        self.owner = User.objects.create_user(email="owner@example.com", password="Pass12345!")
+        self.member = User.objects.create_user(email="member@example.com", password="Pass12345!")
+        self.stranger = User.objects.create_user(email="stranger@example.com", password="Pass12345!")
+        self.project = Project.objects.create(name="TaskFlow", owner=self.owner)
+        team = Team.objects.create(name="Backend", project=self.project)
+        Membership.objects.create(team=team, user=self.member)
+        self.url = f"/api/projects/{self.project.pk}/"
+
+    def test_owner_can_update_and_delete(self) -> None:
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.patch(self.url, {"name": "New"}).status_code, 200)
+        self.assertEqual(self.client.delete(self.url).status_code, 204)
+
+    def test_member_can_read_but_not_change(self) -> None:
+        self.client.force_authenticate(self.member)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertEqual(self.client.patch(self.url, {"name": "New"}).status_code, 403)
+        self.assertEqual(self.client.delete(self.url).status_code, 403)
+
+    def test_stranger_cannot_see_project(self) -> None:
+        self.client.force_authenticate(self.stranger)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_anonymous_user_is_rejected(self) -> None:
+        self.assertIn(self.client.get(self.url).status_code, (401, 403))

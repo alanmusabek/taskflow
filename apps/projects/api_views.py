@@ -14,9 +14,11 @@ from .serializers import MilestoneSerializer, ProjectLinkSerializer, ProjectSeri
 from .serializers import ProjectStatusSerializer, TransferOwnershipSerializer
 from .services import visible_projects, get_project_members, get_project_stats
 from .tasks import email_project_report, notify_status_changed
+from .permission import IsProjectMemberReadOnly, IsProjectOwnerOrStaff
 
 class ProjectViewset(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
+    permission_classes = [IsProjectMemberReadOnly | IsProjectOwnerOrStaff]
     filterset_fields = ("status",)
     search_fields = ("name", "description")
     ordering_fields = ("created_at", "deadline", "name")
@@ -36,11 +38,6 @@ class ProjectViewset(viewsets.ModelViewSet):
                 {"detail": _("Delete the tasks of this project first.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-    def check_owner(self, project) -> None:
-        user = self.request.user
-        if project.owner_id != user.pk and not user.is_staff:
-            raise PermissionDenied(_("Only the project owner can do this."))
 
     @rate_limit(scope="user", rate="10/m")
     def create(self, request, *args, **kwargs):
@@ -72,7 +69,6 @@ class ProjectViewset(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="change-status")
     def change_status(self, request, pk=None):
         project = self.get_object()
-        self.check_owner(project)
         serializer = ProjectStatusSerializer(project, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -82,7 +78,6 @@ class ProjectViewset(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="transfer-ownership")
     def transfer_ownership(self, request, pk=None):
         project = self.get_object()
-        self.check_owner(project)
         serializer = TransferOwnershipSerializer(data=request.data, context={"project": project})
         serializer.is_valid(raise_exception=True)
         project.owner = serializer.validated_data["user"]

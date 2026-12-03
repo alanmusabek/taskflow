@@ -198,6 +198,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.accounts.tasks.delete_unverified_users",
         "schedule": crontab(hour=3, minute=0),
     },
+    "comments-daily-digest": {
+        "task": "apps.comments.tasks.send_daily_comment_digest",
+        "schedule": crontab(hour=8, minute=0),
+    },
 }
 
 

@@ -1,17 +1,30 @@
 from django.urls import path
+from rest_framework.routers import DefaultRouter
 
 from .views import (
-    login_view,
-    logout_view,
-    profile_view,
-    register,
-    update_profile_view,
+    LoginView,
+    LogoutView,
+    PasswordResetConfirmView,
+    PasswordResetView,
+    RefreshView,
+    ResendCodeView,
+    UserViewSet,
+    VerifyEmailView,
 )
 
+router = DefaultRouter()
+router.register("users", UserViewSet, basename="user")
+
 urlpatterns = [
-    path("register/", register, name="register"),
-    path("login/", login_view, name="login"),
-    path("logout/", logout_view, name="logout"),
-    path("me/", profile_view, name="profile"),
-    path("me/update/", update_profile_view, name="profile-update"),
-]
+    path("login/", LoginView.as_view(), name="login"),
+    path("token/refresh/", RefreshView.as_view(), name="token-refresh"),
+    path("logout/", LogoutView.as_view(), name="logout"),
+    path("verify-email/", VerifyEmailView.as_view(), name="verify-email"),
+    path("resend-code/", ResendCodeView.as_view(), name="resend-code"),
+    path("password/reset/", PasswordResetView.as_view(), name="password-reset"),
+    path(
+        "password/reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
+    ),
+] + router.urls

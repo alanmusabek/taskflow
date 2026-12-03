@@ -89,7 +89,7 @@ class ProjectViewset(viewsets.ModelViewSet):
     def email_report(self, request, pk = None):
         project = self.get_object()
         email = request.user.email
-        language = request.user.preffered_language
+        language = request.user.preferred_language
         transaction.on_commit(lambda: email_project_report.delay(project.pk, email, language))
         return Response(
             {"detail": _("The report will be sent to your email.")},

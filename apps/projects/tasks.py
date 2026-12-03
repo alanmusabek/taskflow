@@ -25,8 +25,8 @@ def send_deadline_reminders(days: int = 3) -> int:
     ).select_related("owner")
     for project in projects:
         send_mail(
-            subject=_("Deadline is near: %(name)s") % {"name": project.name},
-            message=_("Project \"%(name)s\") ends on %(date)s.") % {"name": project.name, "date": project.deadline},
+            subject=("Deadline is near: %(name)s") % {"name": project.name},
+            message=("Project \%(name)s\" ends on %(date)s.") % {"name": project.name, "date": project.deadline},
             from_email=None,
             recipient_list=[project.owner.email],
         )
@@ -42,13 +42,12 @@ def notify_status_changed(project_id: int) -> int:
     for user in users:
         with translation.override(user.preferred_language):
             send_mail(
-                subject=("Status changed: %(name)s") %  {"name": project.name},
-                message=("Project \"%(name)s\" is now %(status)s.") % {"name": project.name, "status": project.get_status_display()},
+                subject=_("Status changed: %(name)s") %  {"name": project.name},
+                message=_("Project \"%(name)s\" is now %(status)s.") % {"name": project.name, "status": project.get_status_display()},
                 from_email=None,
                 recipient_list=[user.email],
     )
     return len(users)
-
 
 @shared_task
 def email_project_report(project_id: int, email: str, language: str = "en") -> None:

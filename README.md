@@ -137,3 +137,30 @@ Translation files are in `apps/tasks/locale`. After changing a `.po` file, run `
 |---|---|---|
 | `send_task_assigned_email` | on demand | Emails the assignee when a task is created or reassigned. Retries up to 3 times if the email server fails |
 | `send_overdue_tasks_digest` |
+
+## Projects API - /api/ (Projects / Sanat)
+
+Models: `Project`, `Milestone`, `ProjectLink`
+Owner can change a project. Team members can only read it.
+
+| Method | URL | Description | Rate limit |
+|---|---|---|---|
+| CRUD | projects/ | Filter by status, search by name, order by deadline | 10/m (create) |
+| GET | projects/{id}/stats/ | Task and milestone numbers (Redis cache, 5 min) | 30/m |
+| GET | projects/{id}/report/ | Stats, overdue tasks, open milestones | 10/m |
+| GET | projects/{id}/members/ | Owner and team members | - |
+| POST | projects/{id}/change-status/ | `{status}`, emails all members | - |
+| POST | projects/{id}/transfer-ownership/ | `{user}`, new owner must be a member | - |
+| POST | projects/{id}/email-report/ | Sends a CSV report to your email | 5/m |
+| CRUD | milestones/ | Filter by project, is_completed | - |
+| CRUD | project-links/ | Filter by project, one URL per project | - |
+
+Status flow: Planning -> Active -> Completed. Planning or Active -> Cancelled.
+Cancelled -> Planning.
+
+Celery: `send_deadline_reminders` (daily 09:00 Almaty time),
+`notify_status_changed`, `email_project_report` (on demand).
+
+Translations: English, Russian, Kazakh (`apps/projects/locale`).
+
+Tests: `python manage.py test apps.projects --settings=settings.config.test`

@@ -140,3 +140,29 @@ class ProjectPermissionTests(APITestCase):
 
     def test_anonymous_user_is_rejected(self) -> None:
         self.assertIn(self.client.get(self.url).status_code, (401, 403))
+
+class ProjectCrudTests(APITestCase):
+    def setUp(self) -> None:
+        self.owner = User.objects.create_user(email="owner@example.com", password="Pass12345!")
+        self.other = User.objects.create_user(email="other@example.com", password="Pass12345!")
+        self.client.force_authenticate(self.owner)
+
+    def test_create_project_sets_owner(self) -> None:
+        response = self.client.post("/api/projects/", {"name": "New"})
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["owner"], self.owner.pk)
+
+    def test_cannot_create_with_past_deadline(self) -> None:
+        past = timezone.localdate() - timedelta(days=1)
+        response = self.client.post("/api/projects/", {"name": "Old", "deadline": past})
+        self.assertEqual(response.status_code, 400)
+
+    def test_list_shows_only_my_projects(self) -> None:
+        Project.objects.create(name="Mine", owner=self.owner)
+        Project.objects.create(name="Not mine", owner=self.other)
+        self.assertEqual(self.client.get("/api/projects/").json()["count"], 1)
+
+    def test_search_by_name(self) -> None:
+        Project.objects.create(name="Alpha", owner=self.owner)
+        Project.objects.create(name="Beta", owner=self.owner)
+        self.assertEqual(self.client.get("/api/projects/?search=Alp").json()["count"], 1)

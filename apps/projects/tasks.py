@@ -24,12 +24,13 @@ def send_deadline_reminders(days: int = 3) -> int:
         deadline__lte=today + timedelta(days=days),
     ).select_related("owner")
     for project in projects:
-        send_mail(
-            subject=("Deadline is near: %(name)s") % {"name": project.name},
-            message=("Project \%(name)s\" ends on %(date)s.") % {"name": project.name, "date": project.deadline},
-            from_email=None,
-            recipient_list=[project.owner.email],
-        )
+        with translation.override(project.owner.preferred_language):
+            send_mail(
+                subject=_("Deadline is near: %(name)s") % {"name": project.name},
+                message=_("Project \"%(name)s\" ends on %(date)s.") % {"name": project.name, "date": project.deadline},
+                from_email=None,
+                recipient_list=[project.owner.email],
+            )
     return len(projects)
 
 

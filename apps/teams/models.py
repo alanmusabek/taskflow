@@ -16,9 +16,12 @@ class Team(models.Model):
 
 
 class Membership(models.Model):
+    ROLE_MEMBER = "member"
+    ROLE_LEAD = "lead"
+
     ROLE_CHOICES = [
-        ("member", "Member"),
-        ("lead", "Team Lead"),
+        (ROLE_MEMBER, "Member"),
+        (ROLE_LEAD, "Team Lead"),
     ]
 
     team = models.ForeignKey(Team, on_delete=models.CASCADE)
@@ -35,3 +38,16 @@ class Membership(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} in {self.team}"
+
+class TeamMeeting(models.Model):
+    TITLE_MAX_LENGTH = 150
+
+    team = models.ForeignKey(Team, on_delete=models.CASCADE)
+    title = models.CharField(max_length=TITLE_MAX_LENGTH)
+    agenda = models.TextField(blank=True)
+    scheduled_at = models.DateTimeField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"{self.title} - {self.team}"

@@ -86,7 +86,11 @@ class BusinessEndpointTests(APITestCase):
     def test_cannot_transfer_to_stranger(self) -> None:
         stranger = User.objects.create_user(email="stranger@example.com", password="Pass12345!")
         response = self.client.post(self.url + "transfer-ownership/", {"user": stranger.pk})
-        self.assertEqual(response.status_code, 400) 
+        self.assertEqual(response.status_code, 400)
+
+    def test_email_report_endpoint(self) -> None:
+        responce = self.client.post(self.url + "email-report/")
+        self.assertEqual(responce.status_code, 202) 
 
 class CeleryTaskTests(APITestCase):
     def setUp(self) -> None:

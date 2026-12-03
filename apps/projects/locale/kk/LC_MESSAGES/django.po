@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:59+0500\n"
+"POT-Creation-Date: 2026-12-04 00:03+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
 #: .\apps\projects\api_views.py:38
 msgid "Delete the tasks of this project first."
 msgstr "Алдымен осы жобаның тарсырмасын орындаңыз"
@@ -85,37 +86,37 @@ msgstr "Бұл пайдаланушы онсызда иесі"
 msgid "The new owner must be a project member."
 msgstr "Жоба иесі жоба мүшесі болу керек"
 
-#: .\apps\projects\tasks.py:28
+#: .\apps\projects\tasks.py:38
 #, python-format
-msgid "Deadline is near: %(name)s"
-msgstr "Мерзім жақын: %(name)s"
+msgid "Status changed: %(name)s"
+msgstr "Күй өзгертілді: %(name)s"
 
-#: .\apps\projects\tasks.py:29
+#: .\apps\projects\tasks.py:39
 #, python-format
-msgid "Project \"%(name)s\" ends on %(date)s."
-msgstr "%(name)s жобасы %(date)s аяқталады"
+msgid "Project \"%(name)s\" is now %(status)s."
+msgstr "%(name)s жобасының күйі енді %(status)s "
 
-#: .\apps\projects\tasks.py:60
+#: .\apps\projects\tasks.py:52
 msgid "Task"
 msgstr "Тапсырма"
 
-#: .\apps\projects\tasks.py:60
+#: .\apps\projects\tasks.py:52
 msgid "Status"
 msgstr "Күйі"
 
-#: .\apps\projects\tasks.py:60
+#: .\apps\projects\tasks.py:52
 msgid "Priority"
 msgstr "Басымдылық"
 
-#: .\apps\projects\tasks.py:60
+#: .\apps\projects\tasks.py:52
 msgid "Due date"
 msgstr "Мерзімі"
 
-#: .\apps\projects\tasks.py:65
+#: .\apps\projects\tasks.py:57
 #, python-format
 msgid "Report: %(name)s"
 msgstr "Есеп: %(name)s"
 
-#: .\apps\projects\tasks.py:66
+#: .\apps\projects\tasks.py:58
 msgid "The project report is attached."
 msgstr "Жоба есебі тіркелген"

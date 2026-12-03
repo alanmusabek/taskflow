@@ -1,0 +1,225 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 11:36+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: .\apps\accounts\admin.py:40
+msgid "Personal Information"
+msgstr "Личная информация"
+
+#: .\apps\accounts\admin.py:44
+msgid "Permissions"
+msgstr "Права доступа"
+
+#: .\apps\accounts\admin.py:57
+msgid "Important Dates"
+msgstr "Важные даты"
+
+#: .\apps\accounts\authentication.py:14 .\apps\accounts\serializers.py:122
+msgid "Token has been revoked."
+msgstr "Токен был отозван."
+
+#: .\apps\accounts\extras\permissions.py:12
+msgid "You can only access your own data."
+msgstr "Вы можете работать только со своими данными."
+
+#: .\apps\accounts\extras\permissions.py:24
+msgid "Only staff can create notifications."
+msgstr "Только сотрудники могут создавать уведомления."
+
+#: .\apps\accounts\extras\serializers.py:21
+msgid "Enter a valid phone number."
+msgstr "Введите корректный номер телефона."
+
+#: .\apps\accounts\extras\serializers.py:27
+msgid "You already have a profile."
+msgstr "У вас уже есть профиль."
+
+#: .\apps\accounts\managers.py:13
+msgid "Email address is required."
+msgstr "Адрес электронной почты обязателен."
+
+#: .\apps\accounts\managers.py:38
+msgid "Superuser must have is_staff=True."
+msgstr "Суперпользователь должен иметь is_staff=True."
+
+#: .\apps\accounts\managers.py:41
+msgid "Superuser must have is_superuser=True."
+msgstr "Суперпользователь должен иметь is_superuser=True."
+
+#: .\apps\accounts\models.py:11
+msgid "English"
+msgstr "Английский"
+
+#: .\apps\accounts\models.py:12
+msgid "Russian"
+msgstr "Русский"
+
+#: .\apps\accounts\models.py:13
+msgid "Kazakh"
+msgstr "Казахский"
+
+#: .\apps\accounts\models.py:18
+msgid "email address"
+msgstr "адрес электронной почты"
+
+#: .\apps\accounts\models.py:23
+msgid "first name"
+msgstr "имя"
+
+#: .\apps\accounts\models.py:28
+msgid "last name"
+msgstr "фамилия"
+
+#: .\apps\accounts\models.py:33
+msgid "preferred language"
+msgstr "предпочитаемый язык"
+
+#: .\apps\accounts\models.py:40
+msgid "email verified"
+msgstr "email подтверждён"
+
+#: .\apps\accounts\models.py:50 .\apps\accounts\models.py:67
+#: .\apps\accounts\models.py:87
+msgid "user"
+msgstr "пользователь"
+
+#: .\apps\accounts\models.py:51
+msgid "users"
+msgstr "пользователи"
+
+#: .\apps\accounts\models.py:69
+msgid "bio"
+msgstr "о себе"
+
+#: .\apps\accounts\models.py:70
+msgid "phone"
+msgstr "телефон"
+
+#: .\apps\accounts\models.py:71
+msgid "position"
+msgstr "должность"
+
+#: .\apps\accounts\models.py:72
+msgid "updated at"
+msgstr "обновлено"
+
+#: .\apps\accounts\models.py:75
+msgid "profile"
+msgstr "профиль"
+
+#: .\apps\accounts\models.py:76
+msgid "profiles"
+msgstr "профили"
+
+#: .\apps\accounts\models.py:89
+msgid "title"
+msgstr "заголовок"
+
+#: .\apps\accounts\models.py:90
+msgid "message"
+msgstr "сообщение"
+
+#: .\apps\accounts\models.py:91
+msgid "read"
+msgstr "прочитано"
+
+#: .\apps\accounts\models.py:92
+msgid "created at"
+msgstr "создано"
+
+#: .\apps\accounts\models.py:96
+msgid "notification"
+msgstr "уведомление"
+
+#: .\apps\accounts\models.py:97
+msgid "notifications"
+msgstr "уведомления"
+
+#: .\apps\accounts\permissions.py:12
+msgid "You can only manage your own account."
+msgstr "Вы можете управлять только своим аккаунтом."
+
+#: .\apps\accounts\serializers.py:60
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
+
+#: .\apps\accounts\serializers.py:67
+msgid "Passwords do not match."
+msgstr "Пароли не совпадают."
+
+#: .\apps\accounts\serializers.py:101
+msgid "Invalid email or password."
+msgstr "Неверный email или пароль."
+
+#: .\apps\accounts\serializers.py:114
+msgid "Please verify your email first."
+msgstr "Сначала подтвердите свой email."
+
+#: .\apps\accounts\tasks.py:22
+msgid "Verify your TaskFlow email"
+msgstr "Подтвердите email в TaskFlow"
+
+#: .\apps\accounts\tasks.py:24
+msgid "Reset your TaskFlow password"
+msgstr "Сброс пароля TaskFlow"
+
+#: .\apps\accounts\tasks.py:27
+#, python-format
+msgid "Your code is %(code)s. It expires in %(minutes)s minutes."
+msgstr "Ваш код: %(code)s. Он действителен %(minutes)s минут."
+
+#: .\apps\accounts\tasks.py:41
+msgid "Welcome to TaskFlow!"
+msgstr "Добро пожаловать в TaskFlow!"
+
+#: .\apps\accounts\tasks.py:43
+#, python-format
+msgid ""
+"Hello, %(name)s! Your email is verified. You can now create projects and "
+"tasks."
+msgstr "Здравствуйте, %(name)s! Ваш email подтверждён. Теперь вы можете создавать проекты и задачи."
+
+#: .\apps\accounts\views.py:124
+msgid "Invalid refresh token."
+msgstr "Недействительный refresh-токен."
+
+#: .\apps\accounts\views.py:130
+msgid "This token belongs to another user."
+msgstr "Этот токен принадлежит другому пользователю."
+
+#: .\apps\accounts\views.py:156 .\apps\accounts\views.py:218
+msgid "Invalid or expired code."
+msgstr "Неверный или просроченный код."
+
+#: .\apps\accounts\views.py:164
+msgid "Email verified. You can log in now."
+msgstr "Email подтверждён. Теперь вы можете войти."
+
+#: .\apps\accounts\views.py:183
+msgid "If the account exists, a new code has been sent."
+msgstr "Если аккаунт существует, новый код отправлен."
+
+#: .\apps\accounts\views.py:203
+msgid "If the account exists, a reset code has been sent."
+msgstr "Если аккаунт существует, код для сброса пароля отправлен."
+
+#: .\apps\accounts\views.py:225
+msgid "Password has been changed. You can log in now."
+msgstr "Пароль изменён. Теперь вы можете войти."

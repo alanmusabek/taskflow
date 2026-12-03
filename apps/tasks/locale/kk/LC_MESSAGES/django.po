@@ -1,0 +1,61 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 10:10+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+#: models.py:130
+msgid "Title cannot be empty"
+msgstr "Атауы бос болмауы керек."
+
+#: models.py:143
+msgid "Due date cannot be earlier than creation date."
+msgstr "Мерзім құрылған күннен ерте болмауы керек."
+
+#: models.py:156
+msgid ""
+"Assignee must be the project owner or a member of a team in this project."
+msgstr "Орындаушы жобаның иесі немесе осы жоба командасының мүшесі болуы керек."
+
+#: models.py:169
+msgid ""
+"The creator must be the project owner or a member of a team in this project."
+msgstr "Автор жобаның иесі немесе осы жоба командасының мүшесі болуы керек."
+
+#: permissions.py:18
+msgid "Permission denied! You can't change this task."
+msgstr "Рұқсат жоқ! Сіз бұл тапсырманы өзгерте алмайсыз."
+
+#: permissions.py:33
+msgid "Permission denied! Only the project owner can change labels."
+msgstr "Рұқсат жоқ! Белгілерді тек жоба иесі өзгерте алады."
+
+#: permissions.py:51
+msgid "Permission denied! This time entry is not yours."
+msgstr "Рұқсат жоқ! Бұл уақыт жазбасы сізге тиесілі емес."
+
+#: serializers.py:39
+#, python-format
+msgid "Label '%(name)s' belongs to another project."
+msgstr "'%(name)s' белгісі басқа жобаға тиесілі."
+
+#: serializers.py:203
+msgid "You have no access to this project."
+msgstr "Сізде бұл жобаға қолжетімділік жоқ."
+
+#: serializers.py:271
+msgid "You have no access to this task."
+msgstr "Сізде бұл тапсырмаға қолжетімділік жоқ."

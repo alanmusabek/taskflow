@@ -1,14 +1,16 @@
 from django import template
 
 from apps.comments.access import can_access_task, can_modify_comment
-from apps.comments.forms import CommentForm
 
 register = template.Library()
 
 
 @register.inclusion_tag("comments/_task_comments.html", takes_context=True)
 def task_comments(context, task):
-    """Comment list and add-form to embed into the task detail page.
+    """Comments of a task to embed into the task detail page.
+
+    The block reads and writes comments through the REST API
+    (/api/comments/), so the page itself needs no comment views.
 
     Usage in a template:
         {% load comments_tags %}
@@ -28,5 +30,4 @@ def task_comments(context, task):
         "allowed": True,
         "task": task,
         "comments": comments,
-        "form": CommentForm(),
     }

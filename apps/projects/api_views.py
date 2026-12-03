@@ -14,7 +14,7 @@ from .serializers import MilestoneSerializer, ProjectLinkSerializer, ProjectSeri
 from .serializers import ProjectStatusSerializer, TransferOwnershipSerializer
 from .services import visible_projects, get_project_members, get_project_stats
 from .tasks import email_project_report, notify_status_changed
-from .permission import IsProjectMemberReadOnly, IsProjectOwnerOrStaff
+from .permissions import IsProjectMemberReadOnly, IsProjectOwnerOrStaff
 
 class ProjectViewset(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
@@ -89,7 +89,8 @@ class ProjectViewset(viewsets.ModelViewSet):
     def email_report(self, request, pk = None):
         project = self.get_object()
         email = request.user.email
-        transaction.on_commit(lambda: email_project_report.delay(project.pk, email))
+        language = request.user.preffered_language
+        transaction.on_commit(lambda: email_project_report.delay(project.pk, email, language))
         return Response(
             {"detail": _("The report will be sent to your email.")},
             status=status.HTTP_202_ACCEPTED,

@@ -104,7 +104,7 @@ class CeleryTaskTests(APITestCase):
 
     def test_status_change_email(self) -> None:
         self.assertEqual(notify_status_changed(self.project.pk), 2)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
 
     def test_report_csv(self) -> None:
         Task.objects.create(title="Login page", project=self.project, created_by=self.owner)

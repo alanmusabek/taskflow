@@ -3,17 +3,17 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
-
+from django.utils.translation import gettext_lazy as _
 
 class Project(models.Model):
     class Status(models.TextChoices):
-        PLANNING = "Planning", "Planning"
-        ACTIVE = "Active", "Active"
-        COMPLETED = "Completed", "Completed"
-        CANCELLED = "Cancelled", "Cancelled"
+        PLANNING = "Planning", _("Planning")
+        ACTIVE = "Active", _("Active")
+        COMPLETED = "Completed", _("Completed")
+        CANCELLED = "Cancelled", _("Cancelled")
 
-    name = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
+    name = models.CharField(_("name"), max_length=200)
+    description = models.TextField(_("description"), blank=True)
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -22,12 +22,13 @@ class Project(models.Model):
     )
 
     status = models.CharField(
+        _("status"),
         max_length=10,
         choices=Status.choices,
         default=Status.PLANNING,
     )
 
-    deadline = models.DateField(null=True, blank=True)
+    deadline = models.DateField(_("deadline"), null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -44,7 +45,7 @@ class Project(models.Model):
         if self.deadline is not None and self.deadline < creation_date:
             raise ValidationError(
                 {
-                    "deadline": (
+                    "deadline": _(
                         "Deadline cannot be earlier than creation date."
                     )
                 }

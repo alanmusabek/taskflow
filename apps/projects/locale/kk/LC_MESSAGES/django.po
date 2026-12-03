@@ -1,0 +1,121 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 22:59+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+#: .\apps\projects\api_views.py:38
+msgid "Delete the tasks of this project first."
+msgstr "Алдымен осы жобаның тарсырмасын орындаңыз"
+
+#: .\apps\projects\api_views.py:95
+msgid "The report will be sent to your email."
+msgstr "Есеп шотыңызға жіберілді"
+
+#: .\apps\projects\api_views.py:109
+msgid "Only the project owner can do this."
+msgstr "Мұны тек жоба иесі жасай алады"
+
+#: .\apps\projects\models.py:10
+msgid "Planning"
+msgstr "Жоспарлау"
+
+#: .\apps\projects\models.py:11
+msgid "Active"
+msgstr "Белсенді"
+
+#: .\apps\projects\models.py:12
+msgid "Completed"
+msgstr "Аяқталған"
+
+#: .\apps\projects\models.py:13
+msgid "Cancelled"
+msgstr "Тоқтатылған"
+
+#: .\apps\projects\models.py:15
+msgid "name"
+msgstr "атауы"
+
+#: .\apps\projects\models.py:16
+msgid "description"
+msgstr "сипаттамасы"
+
+#: .\apps\projects\models.py:25
+msgid "status"
+msgstr "күйі"
+
+#: .\apps\projects\models.py:31
+msgid "deadline"
+msgstr "мерзімі"
+
+#: .\apps\projects\models.py:49 .\apps\projects\serializers.py:29
+msgid "Deadline cannot be earlier than creation date."
+msgstr "Мерзім құрылған күннен ерте болмауы керек"
+
+#: .\apps\projects\permissions.py:9
+msgid "Project members can only read this project."
+msgstr "Жоба мүшелері бұл жобаны оқи алады"
+
+#: .\apps\projects\permissions.py:22
+msgid "Only the project owner can change this project."
+msgstr "Бұл жобаны тек жоба иесі өзгерте алады"
+
+#: .\apps\projects\serializers.py:60
+#, python-format
+msgid "Cannot change status from %(old)s to %(new)s."
+msgstr "Күйді %(old)s-тан %(new)s-ға өзгерту мүмкін емес"
+
+#: .\apps\projects\serializers.py:71
+msgid "This user is already the owner."
+msgstr "Бұл пайдаланушы онсызда иесі"
+
+#: .\apps\projects\serializers.py:73
+msgid "The new owner must be a project member."
+msgstr "Жоба иесі жоба мүшесі болу керек"
+
+#: .\apps\projects\tasks.py:28
+#, python-format
+msgid "Deadline is near: %(name)s"
+msgstr "Мерзім жақын: %(name)s"
+
+#: .\apps\projects\tasks.py:29
+#, python-format
+msgid "Project \"%(name)s\" ends on %(date)s."
+msgstr "%(name)s жобасы %(date)s аяқталады"
+
+#: .\apps\projects\tasks.py:60
+msgid "Task"
+msgstr "Тапсырма"
+
+#: .\apps\projects\tasks.py:60
+msgid "Status"
+msgstr "Күйі"
+
+#: .\apps\projects\tasks.py:60
+msgid "Priority"
+msgstr "Басымдылық"
+
+#: .\apps\projects\tasks.py:60
+msgid "Due date"
+msgstr "Мерзімі"
+
+#: .\apps\projects\tasks.py:65
+#, python-format
+msgid "Report: %(name)s"
+msgstr "Есеп: %(name)s"
+
+#: .\apps\projects\tasks.py:66
+msgid "The project report is attached."
+msgstr "Жоба есебі тіркелген"

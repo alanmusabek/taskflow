@@ -206,6 +206,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.projects.tasks.send_deadline_reminders",
         "schedule": crontab(hour=4, minute=0),  # 09:00 in Kazakhstan
     },
+    "tasks-overdue-digest": {
+        "task": "send_overdue_tasks_digest",
+        "schedule": crontab(hour=4, minute=0),  # 09:00 in Kazakhstan
+    },
 }
 
 

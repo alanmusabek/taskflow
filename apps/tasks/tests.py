@@ -186,8 +186,6 @@ from unittest.mock import patch
 
 from django.core import mail
 from django.db import IntegrityError, transaction
-from django.test import override_settings
-from django.urls import include, path
 
 from rest_framework.test import APIClient
 
@@ -196,17 +194,11 @@ from apps.tasks.forms import TaskAdminForm
 from apps.tasks.models import Label, TimeEntry
 from apps.tasks.tasks import send_overdue_tasks_digest
 
-# settings/urls.py does not include the tasks API yet, so the API tests use their own URLs.
-urlpatterns = [
-    path("api/tasks/", include("apps.tasks.api_urls")),
-]
-
 TASKS_URL = "/api/tasks/v1/tasks"
 LABELS_URL = "/api/tasks/v1/labels"
 EMAIL_TASK = "apps.tasks.signals.send_task_assigned_email.delay"
 
 
-@override_settings(ROOT_URLCONF=__name__)
 class TaskApiTests(BaseCase):
     def setUp(self):
         self.api = APIClient()

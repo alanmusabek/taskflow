@@ -5,6 +5,9 @@ from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db.models import (
     CASCADE,
+    CheckConstraint,
+    Q,
+    UniqueConstraint,
     PROTECT,
     CharField,
     DateField,
@@ -18,21 +21,21 @@ from django.db.models import (
     TextField,
 )
 from django.utils import timezone as django_timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_lazy
 
 from .access import is_project_participant
 
 
 class TaskStatus(TextChoices):
-    TODO = "to_do", "To Do"
-    IN_PROGRESS = "in_progress", "In Progress"
-    DONE = "done", "Done"
+    TODO = "to_do", gettext_lazy("To Do")
+    IN_PROGRESS = "in_progress", gettext_lazy("In Progress")
+    DONE = "done", gettext_lazy("Done")
 
 
 class TaskPriority(TextChoices):
-    LOW = "low", "Low"
-    MEDIUM = "medium", "Medium"
-    HIGH = "high", "High"
+    LOW = "low", gettext_lazy("Low")
+    MEDIUM = "medium", gettext_lazy("Medium")
+    HIGH = "high", gettext_lazy("High")
 
 
 class Task(Model):
@@ -44,8 +47,8 @@ class Task(Model):
 
     title = CharField(
         max_length=TITLE_MAX_LEN,
-        verbose_name="Title",
-        help_text="Short name of the task.",
+        verbose_name=gettext_lazy("Title"),
+        help_text=gettext_lazy("Short name of the task."),
     )
     description = TextField(
         blank=True,
@@ -81,8 +84,8 @@ class Task(Model):
     due_date = DateField(
         null=True,
         blank=True,
-        verbose_name="Deadline",
-        help_text="Cannot be earlier than the creation date.",
+        verbose_name=gettext_lazy("Deadline"),
+        help_text=gettext_lazy("Cannot be earlier than the creation date."),
     )
     labels = ManyToManyField(
         to="tasks.Label",
@@ -95,8 +98,8 @@ class Task(Model):
     class Meta:
         db_table = "tasks"
         ordering = ("-created_at",)
-        verbose_name = "task"
-        verbose_name_plural = "tasks"
+        verbose_name = gettext_lazy("task")
+        verbose_name_plural = gettext_lazy("tasks")
         get_latest_by = "created_at"
         indexes = [
             Index(fields=("project", "status"), name="task_project_status_idx"),
@@ -192,7 +195,7 @@ class Label(Model):
         max_length=COLOR_MAX_LEN,
         default="#808080",
         validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")],
-        help_text="HEX colour, for example #ff0000.",
+        help_text=gettext_lazy("HEX colour, for example #ff0000."),
     )
     project = ForeignKey(
         to="projects.Project",
@@ -203,7 +206,9 @@ class Label(Model):
     class Meta:
         db_table = "task_labels"
         ordering = ("name",)
-        unique_together = ("project", "name")
+        constraints = [
+            UniqueConstraint(fields=("project", "name"), name="unique_label_name_in_project"),
+        ]
 
     def __str__(self) -> str:
         """How the object looks in the admin and in the shell."""
@@ -235,6 +240,12 @@ class TimeEntry(Model):
     class Meta:
         db_table = "time_entries"
         ordering = ("-id",)
+        constraints = [
+            CheckConstraint(
+                condition=Q(minutes__gte=1) & Q(minutes__lte=24 * 60),
+                name="time_entry_minutes_1_to_1440",
+            ),
+        ]
 
     def __str__(self) -> str:
         """How the object looks in the admin and in the shell."""

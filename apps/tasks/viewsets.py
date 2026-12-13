@@ -44,7 +44,6 @@ from apps.tasks.serializers import (
     TimeEntryListSerializer,
     TimeEntryUpdateSerializer,
 )
-from apps.tasks.tasks import send_task_assigned_email
 
 
 class TaskViewSet(DRFResponseMixin, ViewSet):
@@ -87,9 +86,6 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         """
         serializer: TaskCreateSerializer = kwargs["serializer"]
         task: Task = serializer.save()
-        TaskStatsCacheAccessor.delete_all()
-        if task.assignee_id:
-            send_task_assigned_email.delay(task_id=task.id)
         return self.get_drf_response(
             request=request,
             data=task,
@@ -118,12 +114,8 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         """
         found_task: Task = kwargs["object"]
         self.check_object_permissions(request, found_task)
-        old_assignee_id = found_task.assignee_id
         serializer: TaskUpdateSerializer = kwargs["serializer"]
         task: Task = serializer.save()
-        TaskStatsCacheAccessor.delete_all()
-        if task.assignee_id and task.assignee_id != old_assignee_id:
-            send_task_assigned_email.delay(task_id=task.id)
         return self.get_drf_response(
             request=request,
             data=task,
@@ -138,12 +130,8 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         """
         found_task: Task = kwargs["object"]
         self.check_object_permissions(request, found_task)
-        old_assignee_id = found_task.assignee_id
         serializer: TaskUpdateSerializer = kwargs["serializer"]
         task: Task = serializer.save()
-        TaskStatsCacheAccessor.delete_all()
-        if task.assignee_id and task.assignee_id != old_assignee_id:
-            send_task_assigned_email.delay(task_id=task.id)
         return self.get_drf_response(
             request=request,
             data=task,
@@ -158,7 +146,6 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         task: Task = kwargs["object"]
         self.check_object_permissions(request, task)
         task.delete()
-        TaskStatsCacheAccessor.delete_all()
         return DRFResponse(status=HTTP_204_NO_CONTENT)
 
     @action(
@@ -223,7 +210,6 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         self.check_object_permissions(request, task)
         task.status = kwargs["validated_data"]["status"]
         task.save()
-        TaskStatsCacheAccessor.delete_all()
         return self.get_drf_response(
             request=request,
             data=task,

@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext
 from django.views.decorators.http import require_http_methods
 
 from apps.projects.models import Project
@@ -111,7 +112,7 @@ def task_create(request, project_pk):
         {
             "form": form,
             "project": project,
-            "page_title": "Create task",
+            "page_title": gettext("Create task"),
         },
     )
 
@@ -152,7 +153,7 @@ def task_update(request, pk):
             "form": form,
             "task": task,
             "project": task.project,
-            "page_title": "Edit task",
+            "page_title": gettext("Edit task"),
         },
     )
 

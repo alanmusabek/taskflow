@@ -1,5 +1,6 @@
 from django.contrib.admin import ModelAdmin, register
 from django.core.handlers.wsgi import WSGIRequest
+from django.utils.translation import gettext_lazy
 
 from apps.tasks.forms import TaskAdminForm
 from apps.tasks.models import Label, Task, TimeEntry
@@ -43,9 +44,10 @@ class TaskAdmin(ModelAdmin):
         "created_by",
     )
     save_on_top = True
+    filter_horizontal = ("labels",)
     fieldsets = (
         (
-            "General information",
+            gettext_lazy("General information"),
             {
                 "fields": (
                     "id",
@@ -57,7 +59,7 @@ class TaskAdmin(ModelAdmin):
             },
         ),
         (
-            "Progress",
+            gettext_lazy("Progress"),
             {
                 "fields": (
                     ("status", "priority"),
@@ -68,12 +70,12 @@ class TaskAdmin(ModelAdmin):
             },
         ),
         (
-            "Date and time information",
+            gettext_lazy("Date and time information"),
             {
                 "fields": (
                     "created_at",
                     "updated_at",
-                            )
+                )
             },
         ),
     )

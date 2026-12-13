@@ -5,7 +5,8 @@ from smtplib import SMTPException
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext, ngettext
 
 from apps.tasks.models import Task, TaskStatus
 
@@ -20,17 +21,20 @@ logger = logging.getLogger(__name__)
     max_retries=3,
 )
 def send_task_assigned_email(task_id: int) -> str:
-    """Tell the assignee that a task was given to them."""
+    """Tell the assignee that a task was given to them, in their language."""
     task = Task.objects.select_related("assignee", "project").filter(id=task_id).first()
     if task is None or task.assignee is None:
         return "Skipped: no task or no assignee"
 
+    with translation.override(task.assignee.preferred_language):
+        subject = gettext("New task: %(title)s") % {"title": task.title}
+        message = gettext(
+            "Hello! The task '%(title)s' in the project '%(project)s' is assigned to you."
+        ) % {"title": task.title, "project": task.project.name}
+
     send_mail(
-        subject=f"New task: {task.title}",
-        message=(
-            f"Hello! The task '{task.title}' in the project "
-            f"'{task.project.name}' is assigned to you."
-        ),
+        subject=subject,
+        message=message,
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[task.assignee.email],
     )
@@ -47,16 +51,27 @@ def send_overdue_tasks_digest() -> str:
         .order_by("due_date")
     )
 
-    titles_by_email: dict[str, list[str]] = defaultdict(list)
+    tasks_by_user = defaultdict(list)
     for task in overdue_tasks:
-        titles_by_email[task.assignee.email].append(f"{task.title} (due {task.due_date})")
+        tasks_by_user[task.assignee].append(task)
 
-    for email, titles in titles_by_email.items():
+    for user, tasks in tasks_by_user.items():
+        with translation.override(user.preferred_language):
+            subject = ngettext(
+                "You have %(count)d overdue task",
+                "You have %(count)d overdue tasks",
+                len(tasks),
+            ) % {"count": len(tasks)}
+            lines = [
+                gettext("- %(title)s (due %(date)s)")
+                % {"title": task.title, "date": task.due_date}
+                for task in tasks
+            ]
         send_mail(
-            subject=f"You have {len(titles)} overdue task(s)",
-            message="Overdue tasks:\n" + "\n".join(f"- {title}" for title in titles),
+            subject=subject,
+            message="\n".join(lines),
             from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[email],
+            recipient_list=[user.email],
         )
-    logger.info("Overdue digest sent to %s user(s)", len(titles_by_email))
-    return f"Digests sent: {len(titles_by_email)}"
+    logger.info("Overdue digest sent to %s user(s)", len(tasks_by_user))
+    return f"Digests sent: {len(tasks_by_user)}"

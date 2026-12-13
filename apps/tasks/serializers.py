@@ -198,9 +198,11 @@ class LabelCreateSerializer(LabelBaseSerializer):
         )
 
     def validate_project(self, value):
-        """Only a participant of the project can add labels to it."""
-        if not can_access_project(self.context["request"].user, value):
-            raise ValidationError(gettext("You have no access to this project."))
+        """Only the project owner (or a superuser) can add labels to it,
+        the same rule as for changing and deleting labels."""
+        user = self.context["request"].user
+        if not (user.is_superuser or value.owner_id == user.id):
+            raise ValidationError(gettext("Only the project owner can add labels."))
         return value
 
 

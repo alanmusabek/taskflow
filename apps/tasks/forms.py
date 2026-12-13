@@ -3,6 +3,7 @@ from typing import Any
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.utils.translation import gettext, gettext_lazy
 from django.forms import DateInput, ModelForm, Textarea, TextInput
 
 from apps.tasks.models import Task
@@ -15,25 +16,35 @@ class TaskAdminForm(ModelForm):
         model = Task
         fields = "__all__"
         widgets = {
-            "title": TextInput(attrs={"placeholder": "e.g. Implement Authentication"}),
+            "title": TextInput(attrs={"placeholder": gettext_lazy("e.g. Implement Authentication")}),
             "description": Textarea(attrs={"rows": 3}),
         }
         labels = {
-            "due_date": "Deadline",
+            "due_date": gettext_lazy("Deadline"),
         }
 
     def clean_title(self) -> str:
         """Check one field: the title."""
         title: str = self.cleaned_data["title"]
         if len(title) < 3:
-            raise ValidationError("Title must have at least 3 characters.")
+            raise ValidationError(gettext("Title must have at least 3 characters."))
         return title
 
     def clean(self) -> dict[str, Any]:
         """Check several fields together."""
         cleaned_data: dict[str, Any] = super().clean()
         if cleaned_data.get("status") == "done" and not cleaned_data.get("assignee"):
-            self.add_error("assignee", "A finished task must have an assignee.")
+            self.add_error("assignee", gettext("A finished task must have an assignee."))
+
+        project = cleaned_data.get("project")
+        project_id = project.id if project else self.instance.project_id
+        for label in cleaned_data.get("labels", []):
+            if label.project_id != project_id:
+                self.add_error(
+                    "labels",
+                    gettext("Label '%(name)s' belongs to another project.")
+                    % {"name": label.name},
+                )
         return cleaned_data
 
 

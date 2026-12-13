@@ -1,6 +1,9 @@
 from typing import Any, Optional
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
+
+from apps.teams.models import Membership
 
 
 class TaskStatsCacheAccessor:
@@ -23,6 +26,14 @@ class TaskStatsCacheAccessor:
         cache.set(cls.make_key(user_id), data, timeout=cls.TIMEOUT)
 
     @classmethod
-    def delete_all(cls) -> None:
-        """Statistics of every user: a task change can touch many users."""
-        cache.delete_pattern(f"{cls.KEY_PREFIX}:*")
+    def delete_for_project(cls, project) -> None:
+        """Stats of everyone who sees this project: owner, team members, superusers."""
+        user_ids: set[int] = {project.owner_id}
+        user_ids.update(
+            Membership.objects.filter(team__project=project).values_list("user_id", flat=True)
+        )
+        user_ids.update(
+            get_user_model().objects.filter(is_superuser=True).values_list("id", flat=True)
+        )
+        for user_id in user_ids:
+            cache.delete(cls.make_key(user_id))

@@ -8,10 +8,15 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from .models import User
+from .models import Notification, Profile, User
 from .permissions import IsAccountOwnerOrAdmin
-from .services import get_user_language, language_cache_key
-from .tasks import delete_unverified_users
+from .services import (
+    get_unread_count,
+    get_user_language,
+    language_cache_key,
+    notify,
+)
+from .tasks import delete_old_read_notifications, delete_unverified_users
 
 PASSWORD = "SecurePassword123!"
 
@@ -32,7 +37,7 @@ class BaseTestCase(APITestCase):
 
     def login(self, email="user@example.com", password=PASSWORD):
         return self.client.post(
-            reverse("login"),
+            reverse("auth-login"),
             {"email": email, "password": password},
             format="json",
         )
@@ -61,7 +66,7 @@ class UserModelTests(BaseTestCase):
 
 
 class RegistrationTests(BaseTestCase):
-    url = reverse("user-list")
+    url = reverse("auth-register")
     data = {
         "email": "new@example.com",
         "first_name": "John",
@@ -108,11 +113,11 @@ class RegistrationTests(BaseTestCase):
 class EmailVerificationTests(BaseTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.client.post(reverse("user-list"), RegistrationTests.data, format="json")
+        self.client.post(reverse("auth-register"), RegistrationTests.data, format="json")
 
     def test_correct_code_verifies_email(self) -> None:
         response = self.client.post(
-            reverse("verify-email"),
+            reverse("auth-verify-email"),
             {"email": "new@example.com", "code": self.last_code()},
             format="json",
         )
@@ -123,7 +128,7 @@ class EmailVerificationTests(BaseTestCase):
 
     def test_wrong_code_is_rejected(self) -> None:
         response = self.client.post(
-            reverse("verify-email"),
+            reverse("auth-verify-email"),
             {"email": "new@example.com", "code": "000000"},
             format="json",
         )
@@ -133,7 +138,7 @@ class EmailVerificationTests(BaseTestCase):
 
     def test_resend_code_sends_new_email(self) -> None:
         response = self.client.post(
-            reverse("resend-code"), {"email": "new@example.com"}, format="json"
+            reverse("auth-resend-code"), {"email": "new@example.com"}, format="json"
         )
 
         self.assertEqual(response.status_code, 200)
@@ -149,6 +154,8 @@ class LoginLogoutTests(BaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("access", response.json())
         self.assertIn("refresh", response.json())
+        self.assertEqual(response["X-Access-Token"], response.json()["access"])
+        self.assertEqual(response["X-Refresh-Token"], response.json()["refresh"])
 
     def test_unverified_user_cannot_login(self) -> None:
         self.create_user(verified=False)
@@ -165,7 +172,7 @@ class LoginLogoutTests(BaseTestCase):
         tokens = self.login().json()
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
 
-        response = self.client.post(reverse("logout"), {"refresh": tokens["refresh"]}, format="json")
+        response = self.client.post(reverse("auth-logout"), {"refresh": tokens["refresh"]}, format="json")
         self.assertEqual(response.status_code, 204)
 
         # The old access token no longer works.
@@ -173,7 +180,7 @@ class LoginLogoutTests(BaseTestCase):
 
         # The old refresh token no longer works.
         self.client.credentials()
-        response = self.client.post(reverse("token-refresh"), {"refresh": tokens["refresh"]}, format="json")
+        response = self.client.post(reverse("auth-token-refresh"), {"refresh": tokens["refresh"]}, format="json")
         self.assertEqual(response.status_code, 401)
 
 
@@ -256,9 +263,9 @@ class PasswordResetTests(BaseTestCase):
     def test_reset_password_with_code(self) -> None:
         self.create_user()
 
-        self.client.post(reverse("password-reset"), {"email": "user@example.com"}, format="json")
+        self.client.post(reverse("auth-password-reset"), {"email": "user@example.com"}, format="json")
         response = self.client.post(
-            reverse("password-reset-confirm"),
+            reverse("auth-password-reset-confirm"),
             {"email": "user@example.com", "code": self.last_code(), "new_password": "BrandNewPass123!"},
             format="json",
         )
@@ -267,7 +274,7 @@ class PasswordResetTests(BaseTestCase):
         self.assertEqual(self.login(password="BrandNewPass123!").status_code, 200)
 
     def test_unknown_email_gets_same_answer(self) -> None:
-        response = self.client.post(reverse("password-reset"), {"email": "nobody@example.com"}, format="json")
+        response = self.client.post(reverse("auth-password-reset"), {"email": "nobody@example.com"}, format="json")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(mail.outbox), 0)
@@ -279,7 +286,7 @@ class LanguageTests(BaseTestCase):
 
         self.assertEqual(response["Content-Language"], "en")
         response = self.client.post(
-            reverse("login") + "?lang=ru",
+            reverse("auth-login") + "?lang=ru",
             {"email": "nobody@example.com", "password": "x"},
             format="json",
         )
@@ -325,3 +332,208 @@ class CeleryTaskTests(BaseTestCase):
         self.assertEqual(deleted, 1)
         self.assertFalse(User.objects.filter(email="old@example.com").exists())
         self.assertEqual(User.objects.count(), 2)
+
+
+class OwnDataTestCase(BaseTestCase):
+    """A user, another user and a staff member; requests are made as the user."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.user = self.create_user()
+        self.other = self.create_user(email="other@example.com")
+        self.staff = self.create_user(email="staff@example.com", is_staff=True)
+        self.client.force_authenticate(self.user)
+
+
+class ProfileTests(OwnDataTestCase):
+    url = "/api/accounts/v1/profiles"
+
+    def test_create_profile(self) -> None:
+        response = self.client.post(self.url, {"bio": "Backend", "phone": "+7 701 000 00 00"}, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Profile.objects.get().user, self.user)
+
+    def test_only_one_profile_per_user(self) -> None:
+        Profile.objects.create(user=self.user)
+
+        response = self.client.post(self.url, {"bio": "Again"}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_invalid_phone(self) -> None:
+        response = self.client.post(self.url, {"phone": "call me"}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("phone", response.json())
+
+    def test_user_sees_only_own_profile(self) -> None:
+        Profile.objects.create(user=self.user)
+        other_profile = Profile.objects.create(user=self.other)
+
+        self.assertEqual(self.client.get(self.url).json()["count"], 1)
+        self.assertEqual(self.client.get(f"{self.url}/{other_profile.pk}").status_code, 404)
+
+    def test_staff_sees_all_profiles(self) -> None:
+        Profile.objects.create(user=self.user)
+        Profile.objects.create(user=self.other)
+        self.client.force_authenticate(self.staff)
+
+        self.assertEqual(self.client.get(self.url).json()["count"], 2)
+
+    def test_update_and_delete_own_profile(self) -> None:
+        profile = Profile.objects.create(user=self.user)
+
+        response = self.client.patch(f"{self.url}/{profile.pk}", {"position": "Developer"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["position"], "Developer")
+
+        self.assertEqual(self.client.delete(f"{self.url}/{profile.pk}").status_code, 204)
+        self.assertFalse(Profile.objects.exists())
+
+    def test_me(self) -> None:
+        self.assertEqual(self.client.get(f"{self.url}/me").status_code, 404)
+        Profile.objects.create(user=self.user, bio="Hi")
+
+        self.assertEqual(self.client.get(f"{self.url}/me").json()["bio"], "Hi")
+
+
+class NotificationTests(OwnDataTestCase):
+    url = "/api/accounts/v1/notifications"
+
+    def test_user_cannot_create_notification(self) -> None:
+        response = self.client.post(self.url, {"user": self.user.pk, "title": "Hi"}, format="json")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_staff_creates_notification(self) -> None:
+        self.client.force_authenticate(self.staff)
+
+        response = self.client.post(self.url, {"user": self.user.pk, "title": "Welcome"}, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(self.user.notifications.count(), 1)
+
+    def test_user_sees_only_own_notifications(self) -> None:
+        notify(self.user, "Mine")
+        others = notify(self.other, "Not mine")
+
+        self.assertEqual(self.client.get(self.url).json()["count"], 1)
+        self.assertEqual(self.client.get(f"{self.url}/{others.pk}").status_code, 404)
+
+    def test_owner_can_only_change_read_status(self) -> None:
+        notification = notify(self.user, "Original")
+
+        response = self.client.patch(
+            f"{self.url}/{notification.pk}", {"is_read": True, "title": "Changed"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        notification.refresh_from_db()
+        self.assertTrue(notification.is_read)
+        self.assertEqual(notification.title, "Original")
+
+    def test_delete_own_notification(self) -> None:
+        notification = notify(self.user, "Bye")
+
+        self.assertEqual(self.client.delete(f"{self.url}/{notification.pk}").status_code, 204)
+        self.assertFalse(Notification.objects.exists())
+
+    def test_unread_count_is_cached_and_reset(self) -> None:
+        notify(self.user, "One")
+        self.assertEqual(self.client.get(f"{self.url}/unread-count").json()["unread"], 1)
+
+        with self.assertNumQueries(0):
+            self.assertEqual(get_unread_count(self.user.pk), 1)
+
+        notify(self.user, "Two")  # the signal resets the cached number
+        self.assertEqual(get_unread_count(self.user.pk), 2)
+
+    def test_mark_all_read(self) -> None:
+        notify(self.user, "One")
+        notify(self.user, "Two")
+
+        response = self.client.post(f"{self.url}/mark-all-read")
+
+        self.assertEqual(response.json()["updated"], 2)
+        self.assertEqual(get_unread_count(self.user.pk), 0)
+
+
+class ApiShapeTests(OwnDataTestCase):
+    """Versioned URLs, nested objects, counts from annotate, no 500 answers."""
+
+    def test_old_token_endpoints_are_removed(self) -> None:
+        # /api/token/ gave tokens to users with an unverified email.
+        self.client.force_authenticate(None)
+        response = self.client.post("/api/token/", {"email": "user@example.com", "password": PASSWORD})
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_register_saves_email_in_lower_case(self) -> None:
+        data = {**RegistrationTests.data, "email": "New.User@Example.COM"}
+
+        response = self.client.post(reverse("auth-register"), data, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["email"], "new.user@example.com")
+
+    def test_detail_has_nested_profile_and_counts(self) -> None:
+        Profile.objects.create(user=self.user, position="Developer")
+        notify(self.user, "One")
+
+        data = self.client.get(reverse("user-me")).json()
+
+        self.assertEqual(data["profile"]["position"], "Developer")
+        self.assertEqual(data["unread_notifications_count"], 1)
+        self.assertEqual(data["projects_count"], 0)
+
+    def test_user_list_has_no_n_plus_one(self) -> None:
+        self.client.force_authenticate(self.staff)
+        for number in range(5):
+            notify(self.create_user(email=f"u{number}@example.com"), "Hi")
+
+        # count + page with the annotated numbers, whatever the number of users
+        with self.assertNumQueries(2):
+            response = self.client.get(reverse("user-list"))
+
+        self.assertEqual(response.json()["count"], 8)
+
+    def test_update_me(self) -> None:
+        response = self.client.patch(reverse("user-me"), {"last_name": "Musabek"}, format="json")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["last_name"], "Musabek")
+
+    def test_bad_ids_give_400_and_404_not_500(self) -> None:
+        url = "/api/accounts/v1/notifications/"
+
+        self.assertEqual(self.client.get(url + "abc").status_code, 400)
+        self.assertEqual(self.client.get(url + "99999").status_code, 404)
+        self.assertEqual(self.client.get(url + "9" * 30).status_code, 404)
+
+    def test_bad_filter_gives_400(self) -> None:
+        response = self.client.get("/api/accounts/v1/notifications?is_read=maybe")
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_put_is_not_allowed(self) -> None:
+        response = self.client.put(reverse("user-detail", args=[self.user.pk]), {}, format="json")
+
+        self.assertEqual(response.status_code, 405)
+
+
+class NotificationCleanupTests(OwnDataTestCase):
+    def test_delete_old_read_notifications(self) -> None:
+        old = notify(self.user, "Old and read")
+        notify(self.user, "Old but unread")
+        notify(self.user, "New and read")
+        Notification.objects.filter(title__startswith="Old").update(
+            created_at=timezone.now() - timedelta(days=31)
+        )
+        Notification.objects.filter(title__endswith="read").exclude(title__contains="unread").update(is_read=True)
+
+        deleted = delete_old_read_notifications()
+
+        self.assertEqual(deleted, 1)
+        self.assertFalse(Notification.objects.filter(pk=old.pk).exists())
+        self.assertEqual(Notification.objects.count(), 2)

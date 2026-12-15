@@ -1,30 +1,15 @@
-from django.urls import path
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .views import (
-    LoginView,
-    LogoutView,
-    PasswordResetConfirmView,
-    PasswordResetView,
-    RefreshView,
-    ResendCodeView,
-    UserViewSet,
-    VerifyEmailView,
-)
+from .views import AuthViewSet, NotificationViewSet, ProfileViewSet, UserViewSet
 
-router = DefaultRouter()
-router.register("users", UserViewSet, basename="user")
+
+router = DefaultRouter(trailing_slash=False)
+router.register(prefix="auth", viewset=AuthViewSet, basename="auth")
+router.register(prefix="users", viewset=UserViewSet, basename="user")
+router.register(prefix="profiles", viewset=ProfileViewSet, basename="profile")
+router.register(prefix="notifications", viewset=NotificationViewSet, basename="notification")
 
 urlpatterns = [
-    path("login/", LoginView.as_view(), name="login"),
-    path("token/refresh/", RefreshView.as_view(), name="token-refresh"),
-    path("logout/", LogoutView.as_view(), name="logout"),
-    path("verify-email/", VerifyEmailView.as_view(), name="verify-email"),
-    path("resend-code/", ResendCodeView.as_view(), name="resend-code"),
-    path("password/reset/", PasswordResetView.as_view(), name="password-reset"),
-    path(
-        "password/reset/confirm/",
-        PasswordResetConfirmView.as_view(),
-        name="password-reset-confirm",
-    ),
-] + router.urls
+    path("v1/", include(router.urls)),
+]

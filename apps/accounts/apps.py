@@ -1,10 +1,12 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class AccountsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = 'apps.accounts'
+    name = "apps.accounts"
+    verbose_name = _("Accounts")
 
     def ready(self) -> None:
-        # Profile and Notification: admin pages and the unread-count cache signals.
-        from .extras import admin, signals  # noqa: F401
+        # The signals reset the cached unread counter.
+        from . import signals  # noqa: F401

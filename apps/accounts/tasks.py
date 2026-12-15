@@ -7,7 +7,7 @@ from django.core.mail import send_mail
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
-from .models import User
+from .models import Notification, User
 from .services import OTP_TIMEOUT, OTP_VERIFY_EMAIL, create_otp
 
 
@@ -60,6 +60,18 @@ def delete_unverified_users() -> int:
         date_joined__lt=cutoff,
         projects__isnull=True,  # Project.owner is PROTECT, never touch owners
     )
-    count = users.count()
-    users.delete()
-    return count
+    _total, per_model = users.delete()  # profiles and notifications go too
+    return per_model.get(User._meta.label, 0)
+
+
+@shared_task
+def delete_old_read_notifications() -> int:
+    """
+    Periodic (every day at 03:30): delete notifications that were read
+    more than ACCOUNTS_READ_NOTIFICATION_DAYS days ago. One DELETE query.
+    """
+    cutoff = timezone.now() - timedelta(days=settings.ACCOUNTS_READ_NOTIFICATION_DAYS)
+    _total, per_model = Notification.objects.filter(
+        is_read=True, created_at__lt=cutoff
+    ).delete()
+    return per_model.get(Notification._meta.label, 0)

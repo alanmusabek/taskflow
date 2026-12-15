@@ -9,7 +9,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from apps.accounts.extras.services import notify
+from apps.accounts.services import notify
 
 from .models import Comment, Mention
 

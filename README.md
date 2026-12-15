@@ -1,64 +1,122 @@
 # TaskFlow
 
+Project management API: projects, teams, tasks, comments.
+Django 6.1, DRF, JWT, Redis (cache, rate limit, Pub/Sub), Celery, i18n (en / ru / kk).
+
 ## Run locally (Windows)
 
 ```powershell
 .venv\Scripts\Activate.ps1
 pip install -r requirements\dev.txt
+copy .env.example .env        # TASKFLOW_ENV_ID=local
 docker start taskflow-redis   # first time: docker run -d --name taskflow-redis -p 6379:6379 redis:7
 python manage.py migrate
+python manage.py seed         # test data for all 15 models
 python manage.py compilemessages --ignore=.venv
 python manage.py runserver
 ```
 
-In two more terminals:
+In more terminals:
 
 ```powershell
 celery -A settings worker -l info --pool=solo
 celery -A settings beat -l info
+python manage.py listenevents   # live events from Redis Pub/Sub
 ```
 
-Tests: `python manage.py test --settings=settings.config.test`
+Tests: `python manage.py test --settings=settings.env.test`
+
+### Settings
+
+```
+settings/
+  conf.py         values from .env + DRF, JWT, Redis, Celery settings
+  base.py         Django settings that are the same everywhere
+  environment.py  picks settings/env/<TASKFLOW_ENV_ID>.py
+  env/local.py    DEBUG=True, SQLite
+  env/prod.py     DEBUG=False, ALLOWED_HOSTS from .env, PostgreSQL
+  env/test.py     LocMemCache, Celery runs tasks at once, no Pub/Sub
+```
+
+`manage.py`, `wsgi.py`, `asgi.py` and `celery.py` read `TASKFLOW_ENV_ID` from `.env`.
+
+### Test data: `python manage.py seed`
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--users N` | 20 | ordinary users (+ one staff admin) |
+| `--projects N` | 5 | projects, each with teams, members, meetings, milestones, links, labels |
+| `--tasks N` | 8 | tasks per project, with labels, time entries, comments, mentions, reactions |
+| `--clear` | - | delete the old seed data first (only `@seed.taskflow.local` users) |
+| `--random-seed N` | - | the same data on every run |
+
+Log in as `admin@seed.taskflow.local` or `user1@seed.taskflow.local`, password `SeedPass123!`.
+Every table is filled with one `bulk_create`, the password is hashed once.
+
+### Redis
+
+| What | Where | Key / channel |
+|---|---|---|
+| Cache | DB 0 | `taskflow:...` |
+| Rate limit counters | DB 0 | `ratelimit:<view>:<user or ip>:<window>` |
+| One-time codes, JWT blacklist, language, unread counter | DB 0 | `accounts:...` |
+| Pub/Sub events | DB 0 | channel `taskflow:events` |
+| Celery broker / results | DB 1 / DB 2 | - |
 
 ## Shared tools (Accounts / Alan)
 
-- Rate limit: `from apps.common.ratelimit import rate_limit`
-  then `@rate_limit(scope="user" | "ip" | "user_or_ip", rate="10/m")` (s, m or h).
+- Auth: `Authorization: Bearer <access token>` from `POST /api/accounts/v1/auth/login`.
+  The old `/api/token/` is removed: it gave tokens to users with an unverified email.
+- Rate limit (the only one in the project, counters in Redis):
+  `from apps.common.ratelimit import rate_limit` then
+  `@rate_limit(scope="user" | "ip" | "user_or_ip", rate="10/m")`.
+  In lecture-style ViewSets the same limiter is `@throttle(rate="10/m")` from `apps.abstracts.decorators`.
+- Pagination: `CustomPageNumberPagination` is the default (`?page=2&page_size=20`, max 100).
+- Object lookup: `@find_queryset_object_by_query_pk(queryset=..., entity_name="Task")`.
+  `queryset` can be a function `(view, request) -> QuerySet` to show only the user's objects.
+  `abc` gives 400, an unknown or too big id gives 404, never 500.
+- Pub/Sub: `from apps.common.pubsub import publish_event` then
+  `publish_event("tasks.created", {"task": task.pk})`.
 - Language: `request.user.preferred_language` (en, ru, kk). In Celery emails use
   `with translation.override(user.preferred_language): ...`
-- Notifications for users: `from apps.accounts.extras.services import notify`
-  then `notify(user, "Title", "Message")`.
-- Auth: `Authorization: Bearer <access token>` from `POST /api/accounts/login/`.
+- Notifications: `from apps.accounts.services import notify` then `notify(user, "Title", "Message")`.
 
-## Accounts API — /api/accounts/
+## Accounts API — /api/accounts/v1/
 
-Models: `User`, `Profile`, `Notification`.
+Models: `User`, `Profile`, `Notification`. No trailing slash.
 
 | Method | URL | Description | Rate limit |
 |---|---|---|---|
-| POST | users/ | Register, sends a 6-digit code by email | 3/m ip |
-| GET | users/, users/me/, users/{id}/ | Read | - |
-| PATCH | users/{id}/ | Update name / preferred_language | 20/m user |
-| DELETE | users/{id}/ | Deactivate account | - |
-| POST | verify-email/ | `{email, code}` | 5/m ip |
-| POST | resend-code/ | `{email}` | 3/m ip |
-| POST | login/ | `{email, password}` -> access, refresh | 5/m ip |
-| POST | token/refresh/ | `{refresh}` | 10/m ip |
-| POST | logout/ | `{refresh}`, blacklists both tokens | 10/m user |
-| POST | password/reset/ | `{email}` | 3/m ip |
-| POST | password/reset/confirm/ | `{email, code, new_password}` | 5/m ip |
-| CRUD | profiles/, profiles/me/ | One profile per user | 10/m user (create) |
-| CRUD | notifications/ | Staff create; owner reads, marks read, deletes | 20/m user (create) |
-| GET | notifications/unread-count/ | Unread number (cached in Redis) | - |
-| POST | notifications/mark-all-read/ | Mark all as read | - |
+| POST | auth/register | `{email, first_name, last_name, preferred_language, password, password_confirm}`, emails a 6-digit code | 3/m ip |
+| POST | auth/verify-email | `{email, code}` | 5/m ip |
+| POST | auth/resend-code | `{email}` | 3/m ip |
+| POST | auth/login | `{email, password}` -> `access`, `refresh`, `user`; also headers `X-Access-Token`, `X-Refresh-Token` | 5/m ip |
+| POST | auth/token/refresh | `{refresh}` -> `access` (+ `X-Access-Token`) | 10/m ip |
+| POST | auth/logout | `{refresh}`, both tokens go to the Redis blacklist | 10/m user |
+| POST | auth/password-reset | `{email}` | 3/m ip |
+| POST | auth/password-reset/confirm | `{email, code, new_password}` | 5/m ip |
+| GET | users | `?is_active=&is_email_verified=&preferred_language=&search=`; staff: all, user: self | - |
+| GET / PATCH | users/me | current user with nested `profile`, `projects_count`, `unread_notifications_count` | 20/m user (PATCH) |
+| GET / PATCH / DELETE | users/{id} | DELETE deactivates the account | 20/m user (PATCH) |
+| GET / POST | profiles | `?search=`; one profile per user | 10/m user (POST) |
+| GET | profiles/me | my profile | - |
+| GET / PATCH / DELETE | profiles/{id} | | - |
+| GET / POST | notifications | `?is_read=false`; only staff create | 20/m user (POST) |
+| GET / PATCH / DELETE | notifications/{id} | PATCH changes only `is_read` | - |
+| GET | notifications/unread-count | cached in Redis | - |
+| POST | notifications/mark-all-read | | - |
 
-Celery: `send_otp_email`, `send_welcome_email` (on demand),
-`delete_unverified_users` (daily 03:00).
+Errors: 400 wrong data, 401 no token / wrong password, 403 not allowed or email not verified,
+404 not found or another user's object, 405 method not allowed, 429 too many requests.
+
+Celery: `send_otp_email`, `send_welcome_email` (on demand, by id / email),
+`delete_unverified_users` (daily 03:00), `delete_old_read_notifications` (daily 03:30).
+
+Pub/Sub events: `accounts.user_registered`, `accounts.email_verified`,
+`accounts.user_deactivated`, `accounts.notification_created`.
 
 Translations: English (default), Russian (`ru`), Kazakh (`kk`). The language comes from
 `?lang=`, then the user's `preferred_language` (cached in Redis), then `Accept-Language`.
-
-
 
 ## Tasks API
 
@@ -163,4 +221,4 @@ Celery: `send_deadline_reminders` (daily 09:00 Almaty time),
 
 Translations: English, Russian, Kazakh (`apps/projects/locale`).
 
-Tests: `python manage.py test apps.projects --settings=settings.config.test`
+Tests: `python manage.py test apps.projects --settings=settings.env.test`

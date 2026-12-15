@@ -1,0 +1,6 @@
+[flake8]
+max-line-length = 120
+exclude = .venv, migrations, __pycache__, staticfiles
+per-file-ignores =
+    settings/base.py: F401, F403
+    settings/env/*.py: F401, F403, F405

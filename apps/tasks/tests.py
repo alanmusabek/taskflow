@@ -177,3 +177,109 @@ class TaskAdminTests(BaseCase):
         self.assertFalse(form.is_valid())
         self.assertIn("title", form.errors)
         self.assertIn("assignee", form.errors)
+
+
+# ----------------------------------------------
+# REST API, signals, emails
+#
+from unittest.mock import patch
+
+from django.core import mail
+from django.db import IntegrityError, transaction
+
+from rest_framework.test import APIClient
+
+from apps.tasks.caches import TaskStatsCacheAccessor
+from apps.tasks.forms import TaskAdminForm
+from apps.tasks.models import Label, TimeEntry
+from apps.tasks.tasks import send_overdue_tasks_digest
+
+TASKS_URL = "/api/tasks/v1/tasks"
+LABELS_URL = "/api/tasks/v1/labels"
+EMAIL_TASK = "apps.tasks.signals.send_task_assigned_email.delay"
+
+
+class TaskApiTests(BaseCase):
+    def setUp(self):
+        self.api = APIClient()
+        self.api.force_authenticate(self.owner)
+
+    def test_create_sends_email_and_clears_stats(self):
+        TaskStatsCacheAccessor.set(self.owner.id, {"old": True})
+        with patch(EMAIL_TASK) as delay, self.captureOnCommitCallbacks(execute=True):
+            r = self.api.post(
+                TASKS_URL,
+                {"title": "Api", "project": self.project.pk, "assignee": self.member.pk},
+                format="json",
+            )
+        self.assertEqual(r.status_code, 201, r.data)
+        delay.assert_called_once_with(task_id=r.data["id"])
+        self.assertIsNone(TaskStatsCacheAccessor.get(self.owner.id))
+
+    def test_update_emails_only_a_new_assignee(self):
+        url = f"{TASKS_URL}/{self.task.pk}"
+        with patch(EMAIL_TASK) as delay, self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.api.patch(url, {"title": "New title"}, format="json").status_code, 200)
+            self.assertFalse(delay.called)
+            self.assertEqual(self.api.patch(url, {"assignee": self.owner.pk}, format="json").status_code, 200)
+        delay.assert_called_once_with(task_id=self.task.pk)
+
+    def test_delete_clears_stats(self):
+        TaskStatsCacheAccessor.set(self.member.id, {"old": True})
+        r = self.api.delete(f"{TASKS_URL}/{self.task.pk}")
+        self.assertEqual(r.status_code, 204)
+        self.assertIsNone(TaskStatsCacheAccessor.get(self.member.id))
+
+    def test_stats(self):
+        r = self.api.get(f"{TASKS_URL}/stats")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["by_status"]["to_do"], 1)
+
+    def test_only_owner_creates_labels(self):
+        data = {"name": "bug", "project": self.project.pk}
+        self.assertEqual(self.api.post(LABELS_URL, data, format="json").status_code, 201)
+
+        member_api = APIClient()
+        member_api.force_authenticate(self.member)
+        r = member_api.post(LABELS_URL, {**data, "name": "feature"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("project", r.data)
+
+
+class TaskSignalTests(BaseCase):
+    def test_html_form_create_sends_email(self):
+        self.client.force_login(self.owner)
+        with patch(EMAIL_TASK) as delay, self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                reverse("tasks:create", args=[self.project.pk]),
+                {"title": "Html", "status": "to_do", "priority": "low", "assignee": self.member.pk},
+            )
+        delay.assert_called_once()
+
+
+class TaskEmailTests(BaseCase):
+    def test_overdue_digest_uses_plural_forms(self):
+        Task.objects.create(title="Second", project=self.project, created_by=self.owner, assignee=self.member)
+        Task.objects.filter(assignee=self.member).update(
+            due_date=timezone.localdate() - timedelta(days=1)
+        )
+        send_overdue_tasks_digest()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, "You have 2 overdue tasks")
+        self.assertEqual(mail.outbox[0].to, [self.member.email])
+
+
+class TaskConstraintTests(BaseCase):
+    def test_minutes_are_checked_by_the_database(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            TimeEntry.objects.create(task=self.task, user=self.owner, minutes=0)
+
+    def test_admin_form_rejects_label_of_another_project(self):
+        other = Project.objects.create(name="Other", owner=self.owner)
+        label = Label.objects.create(name="bug", project=other)
+        form = TaskAdminForm({
+            "title": "abc", "project": self.project.pk, "created_by": self.owner.pk,
+            "status": "to_do", "priority": "low", "labels": [label.pk],
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("labels", form.errors)

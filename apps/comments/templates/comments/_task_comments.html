@@ -1,9 +1,12 @@
 {% if allowed %}
-<section id="comments" class="card">
+<section id="comments" class="card"
+         data-api="{% url 'comments:comment-list' %}"
+         data-task="{{ task.pk }}">
     <h2>Comments ({{ comments|length }})</h2>
+    {% csrf_token %}
 
     {% for comment in comments %}
-        <div class="comment">
+        <div class="comment" data-id="{{ comment.pk }}">
             <p>
                 <strong>{{ comment.author.first_name }} {{ comment.author.last_name }}</strong>
                 <span class="muted">
@@ -12,23 +15,75 @@
                 </span>
             </p>
 
-            <p>{{ comment.content|linebreaksbr }}</p>
+            <p class="comment-text">{{ comment.content|linebreaksbr }}</p>
+            <textarea hidden>{{ comment.content }}</textarea>
 
             {% if comment.user_can_modify %}
-                <a href="{% url 'comments:update' comment.pk %}"
-                   class="button button-secondary">Edit</a>
-                <a href="{% url 'comments:delete' comment.pk %}"
-                   class="button button-danger">Delete</a>
+                <button type="button" class="button button-secondary js-comment-edit">Edit</button>
+                <button type="button" class="button button-danger js-comment-delete">Delete</button>
             {% endif %}
         </div>
     {% empty %}
         <p class="muted">No comments yet.</p>
     {% endfor %}
 
-    <form method="post" action="{% url 'comments:create' task.pk %}">
-        {% csrf_token %}
-        {{ form.as_p }}
+    <form class="js-comment-form">
+        <textarea name="content" rows="3" placeholder="Write a comment..." required></textarea>
+        <p class="muted js-comment-error" hidden></p>
         <button type="submit" class="button">Add comment</button>
     </form>
 </section>
+
+<script>
+(function () {
+    var section = document.getElementById("comments");
+    var api = section.dataset.api;
+    var csrf = section.querySelector("[name=csrfmiddlewaretoken]").value;
+
+    function send(method, url, body) {
+        return fetch(url, {
+            method: method,
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+            body: body ? JSON.stringify(body) : undefined
+        });
+    }
+
+    function showError(response) {
+        var box = section.querySelector(".js-comment-error");
+        response.json().catch(function () { return {}; }).then(function (data) {
+            var text = data.detail || (data.content && data.content[0]) ||
+                       (data.task && data.task[0]) || "Something went wrong.";
+            box.textContent = text;
+            box.hidden = false;
+        });
+    }
+
+    function done(response) {
+        if (response.ok) { window.location.hash = "comments"; window.location.reload(); }
+        else { showError(response); }
+    }
+
+    section.querySelector(".js-comment-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var content = e.target.elements.content.value;
+        send("POST", api, {task: Number(section.dataset.task), content: content}).then(done);
+    });
+
+    section.addEventListener("click", function (e) {
+        var comment = e.target.closest(".comment");
+        if (!comment) { return; }
+        var url = api + comment.dataset.id + "/";
+
+        if (e.target.classList.contains("js-comment-edit")) {
+            var current = comment.querySelector("textarea").value;
+            var content = window.prompt("Edit comment", current);
+            if (content !== null) { send("PATCH", url, {content: content}).then(done); }
+        }
+        if (e.target.classList.contains("js-comment-delete")) {
+            if (window.confirm("Delete this comment?")) { send("DELETE", url).then(done); }
+        }
+    });
+})();
+</script>
 {% endif %}

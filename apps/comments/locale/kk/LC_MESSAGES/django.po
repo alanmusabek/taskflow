@@ -1,0 +1,55 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TaskFlow comments\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: apps/comments/serializers.py
+msgid "Task cannot be changed."
+msgstr "Тапсырманы өзгертуге болмайды."
+
+#: apps/comments/serializers.py
+msgid "You have no access to this task."
+msgstr "Сізде бұл тапсырмаға қол жеткізу құқығы жоқ."
+
+#: apps/comments/serializers.py
+msgid "Comment cannot be empty."
+msgstr "Пікір бос болмауы керек."
+
+#: apps/comments/permissions.py
+msgid "You are not a participant of this project."
+msgstr "Сіз бұл жобаның қатысушысы емессіз."
+
+#: apps/comments/permissions.py
+msgid "Only the author or a project admin can change this comment."
+msgstr "Бұл пікірді тек автор немесе жоба әкімшісі өзгерте алады."
+
+#: apps/comments/views.py
+msgid "Query parameter 'task' is required."
+msgstr "'task' сұраныс параметрі міндетті."
+
+#: apps/comments/tasks.py
+msgid "%(author)s mentioned you"
+msgstr "%(author)s сізді атап өтті"
+
+#: apps/comments/tasks.py
+msgid "Task «%(task)s»: %(text)s"
+msgstr "«%(task)s» тапсырмасы: %(text)s"
+
+#: apps/comments/tasks.py
+msgid "New comment on «%(task)s»"
+msgstr "«%(task)s» тапсырмасына жаңа пікір"
+
+#: apps/comments/tasks.py
+msgid "Daily comments digest"
+msgstr "Пікірлердің күнделікті жиынтығы"
+
+#: apps/comments/tasks.py
+msgid "%(count)d new comment on your tasks in the last 24 hours."
+msgid_plural "%(count)d new comments on your tasks in the last 24 hours."
+msgstr[0] "Соңғы 24 сағатта тапсырмаларыңызға %(count)d жаңа пікір қалдырылды."
+msgstr[1] "Соңғы 24 сағатта тапсырмаларыңызға %(count)d жаңа пікір қалдырылды."

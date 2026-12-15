@@ -1,8 +1,9 @@
 from django.contrib.admin import ModelAdmin, register
 from django.core.handlers.wsgi import WSGIRequest
+from django.utils.translation import gettext_lazy
 
 from apps.tasks.forms import TaskAdminForm
-from apps.tasks.models import Task
+from apps.tasks.models import Label, Task, TimeEntry
 
 
 @register(Task)
@@ -43,9 +44,10 @@ class TaskAdmin(ModelAdmin):
         "created_by",
     )
     save_on_top = True
+    filter_horizontal = ("labels",)
     fieldsets = (
         (
-            "General information",
+            gettext_lazy("General information"),
             {
                 "fields": (
                     "id",
@@ -57,22 +59,23 @@ class TaskAdmin(ModelAdmin):
             },
         ),
         (
-            "Progress",
+            gettext_lazy("Progress"),
             {
                 "fields": (
                     ("status", "priority"),
                     "assignee",
                     "due_date",
+                    "labels",
                 )
             },
         ),
         (
-            "Date and time information",
+            gettext_lazy("Date and time information"),
             {
                 "fields": (
                     "created_at",
                     "updated_at",
-                            )
+                )
             },
         ),
     )
@@ -91,3 +94,21 @@ class TaskAdmin(ModelAdmin):
                 "created_by",
             ) + self.readonly_fields
         return self.readonly_fields
+
+
+@register(Label)
+class LabelAdmin(ModelAdmin):
+    """Label admin class configuration."""
+
+    list_display = ("id", "name", "color", "project")
+    list_filter = ("project",)
+    search_fields = ("name",)
+
+
+@register(TimeEntry)
+class TimeEntryAdmin(ModelAdmin):
+    """TimeEntry admin class configuration."""
+
+    list_display = ("id", "task", "user", "minutes", "spent_on")
+    list_filter = ("spent_on",)
+    list_select_related = ("task", "user")

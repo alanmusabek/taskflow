@@ -1,6 +1,19 @@
 """Single source of truth for who may see and manage tasks."""
 
+from django.db.models import Q, QuerySet
+
+from apps.projects.models import Project
 from apps.teams.models import Membership
+
+
+def projects_for_user(user) -> QuerySet[Project]:
+    """Projects that the user may see: all for a superuser, else own and team ones."""
+    if user.is_superuser:
+        return Project.objects.all()
+
+    return Project.objects.filter(
+        Q(owner=user) | Q(team__membership__user=user)
+    ).distinct()
 
 
 def is_project_participant(project, user_id: int) -> bool:

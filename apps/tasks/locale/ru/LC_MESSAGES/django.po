@@ -1,0 +1,180 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 20:23+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: admin.py:50
+msgid "General information"
+msgstr "Общая информация"
+
+#: admin.py:62
+msgid "Progress"
+msgstr "Ход работы"
+
+#: admin.py:73
+msgid "Date and time information"
+msgstr "Дата и время"
+
+#: forms.py:19
+msgid "e.g. Implement Authentication"
+msgstr "например, Сделать авторизацию"
+
+#: forms.py:23 models.py:87
+msgid "Deadline"
+msgstr "Срок"
+
+#: forms.py:30
+msgid "Title must have at least 3 characters."
+msgstr "Название должно быть не короче 3 символов."
+
+#: forms.py:37
+msgid "A finished task must have an assignee."
+msgstr "У выполненной задачи должен быть исполнитель."
+
+#: forms.py:45 serializers.py:39
+#, python-format
+msgid "Label '%(name)s' belongs to another project."
+msgstr "Метка '%(name)s' относится к другому проекту."
+
+#: models.py:30
+msgid "To Do"
+msgstr "К выполнению"
+
+#: models.py:31
+msgid "In Progress"
+msgstr "В работе"
+
+#: models.py:32
+msgid "Done"
+msgstr "Выполнено"
+
+#: models.py:36
+msgid "Low"
+msgstr "Низкий"
+
+#: models.py:37
+msgid "Medium"
+msgstr "Средний"
+
+#: models.py:38
+msgid "High"
+msgstr "Высокий"
+
+#: models.py:50
+msgid "Title"
+msgstr "Название"
+
+#: models.py:51
+msgid "Short name of the task."
+msgstr "Короткое название задачи."
+
+#: models.py:88
+msgid "Cannot be earlier than the creation date."
+msgstr "Не может быть раньше даты создания."
+
+#: models.py:101
+msgid "task"
+msgstr "задача"
+
+#: models.py:102
+msgid "tasks"
+msgstr "задачи"
+
+#: models.py:133
+msgid "Title cannot be empty"
+msgstr "Название не может быть пустым."
+
+#: models.py:146
+msgid "Due date cannot be earlier than creation date."
+msgstr "Срок не может быть раньше даты создания."
+
+#: models.py:159
+msgid ""
+"Assignee must be the project owner or a member of a team in this project."
+msgstr ""
+"Исполнитель должен быть владельцем проекта или участником команды этого "
+"проекта."
+
+#: models.py:172
+msgid ""
+"The creator must be the project owner or a member of a team in this project."
+msgstr ""
+"Автор должен быть владельцем проекта или участником команды этого проекта."
+
+#: models.py:198
+msgid "HEX colour, for example #ff0000."
+msgstr "Цвет в HEX, например #ff0000."
+
+#: permissions.py:18
+msgid "Permission denied! You can't change this task."
+msgstr "Доступ запрещён! Вы не можете изменять эту задачу."
+
+#: permissions.py:33
+msgid "Permission denied! Only the project owner can change labels."
+msgstr "Доступ запрещён! Метки может менять только владелец проекта."
+
+#: permissions.py:51
+msgid "Permission denied! This time entry is not yours."
+msgstr "Доступ запрещён! Эта запись времени не ваша."
+
+#: serializers.py:205
+msgid "Only the project owner can add labels."
+msgstr "Добавлять метки может только владелец проекта."
+
+#: serializers.py:273
+msgid "You have no access to this task."
+msgstr "У вас нет доступа к этой задаче."
+
+#: tasks.py:30
+#, python-format
+msgid "New task: %(title)s"
+msgstr "Новая задача: %(title)s"
+
+#: tasks.py:32
+#, python-format
+msgid ""
+"Hello! The task '%(title)s' in the project '%(project)s' is assigned to you."
+msgstr ""
+"Здравствуйте! Вам назначена задача «%(title)s» в проекте «%(project)s»."
+
+#: tasks.py:61
+#, python-format
+msgid "You have %(count)d overdue task"
+msgid_plural "You have %(count)d overdue tasks"
+msgstr[0] "У вас %(count)d просроченная задача"
+msgstr[1] "У вас %(count)d просроченные задачи"
+msgstr[2] "У вас %(count)d просроченных задач"
+msgstr[3] "У вас %(count)d просроченные задачи"
+
+#: tasks.py:66
+#, python-format
+msgid "- %(title)s (due %(date)s)"
+msgstr "- %(title)s (срок %(date)s)"
+
+#: views.py:115
+msgid "Create task"
+msgstr "Создать задачу"
+
+#: views.py:156
+msgid "Edit task"
+msgstr "Изменить задачу"
+
+#~ msgid "You have no access to this project."
+#~ msgstr "У вас нет доступа к этому проекту."

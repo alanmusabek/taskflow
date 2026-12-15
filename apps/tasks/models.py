@@ -2,32 +2,40 @@ from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db.models import (
+    CASCADE,
+    CheckConstraint,
+    Q,
+    UniqueConstraint,
     PROTECT,
     CharField,
     DateField,
     DateTimeField,
     ForeignKey,
     Index,
+    ManyToManyField,
     Model,
+    PositiveIntegerField,
     TextChoices,
     TextField,
 )
 from django.utils import timezone as django_timezone
+from django.utils.translation import gettext, gettext_lazy
 
 from .access import is_project_participant
 
 
 class TaskStatus(TextChoices):
-    TODO = "to_do", "To Do"
-    IN_PROGRESS = "in_progress", "In Progress"
-    DONE = "done", "Done"
+    TODO = "to_do", gettext_lazy("To Do")
+    IN_PROGRESS = "in_progress", gettext_lazy("In Progress")
+    DONE = "done", gettext_lazy("Done")
 
 
 class TaskPriority(TextChoices):
-    LOW = "low", "Low"
-    MEDIUM = "medium", "Medium"
-    HIGH = "high", "High"
+    LOW = "low", gettext_lazy("Low")
+    MEDIUM = "medium", gettext_lazy("Medium")
+    HIGH = "high", gettext_lazy("High")
 
 
 class Task(Model):
@@ -39,8 +47,8 @@ class Task(Model):
 
     title = CharField(
         max_length=TITLE_MAX_LEN,
-        verbose_name="Title",
-        help_text="Short name of the task.",
+        verbose_name=gettext_lazy("Title"),
+        help_text=gettext_lazy("Short name of the task."),
     )
     description = TextField(
         blank=True,
@@ -76,8 +84,13 @@ class Task(Model):
     due_date = DateField(
         null=True,
         blank=True,
-        verbose_name="Deadline",
-        help_text="Cannot be earlier than the creation date.",
+        verbose_name=gettext_lazy("Deadline"),
+        help_text=gettext_lazy("Cannot be earlier than the creation date."),
+    )
+    labels = ManyToManyField(
+        to="tasks.Label",
+        blank=True,
+        related_name="tasks",
     )
     created_at = DateTimeField(auto_now_add=True)
     updated_at = DateTimeField(auto_now=True)
@@ -85,8 +98,8 @@ class Task(Model):
     class Meta:
         db_table = "tasks"
         ordering = ("-created_at",)
-        verbose_name = "task"
-        verbose_name_plural = "tasks"
+        verbose_name = gettext_lazy("task")
+        verbose_name_plural = gettext_lazy("tasks")
         get_latest_by = "created_at"
         indexes = [
             Index(fields=("project", "status"), name="task_project_status_idx"),
@@ -117,7 +130,7 @@ class Task(Model):
         is_new = self.pk is None
 
         if self.title.strip() == "":
-            errors["title"] = "Title cannot be empty"
+            errors["title"] = gettext("Title cannot be empty")
 
         due_date_changed = is_new or self.due_date != getattr(
             self, "_loaded_due_date", None
@@ -129,7 +142,9 @@ class Task(Model):
                 else django_timezone.localdate()
             )
             if self.due_date < creation_date:
-                errors["due_date"] = "Due date cannot be earlier than creation date."
+                errors["due_date"] = gettext(
+                    "Due date cannot be earlier than creation date."
+                )
 
         if self.project_id is not None:
             assignee_changed = is_new or self.assignee_id != getattr(
@@ -140,7 +155,7 @@ class Task(Model):
                 and assignee_changed
                 and not is_project_participant(self.project, self.assignee_id)
             ):
-                errors["assignee"] = (
+                errors["assignee"] = gettext(
                     "Assignee must be the project owner or a member of "
                     "a team in this project."
                 )
@@ -153,7 +168,7 @@ class Task(Model):
                 and not self.created_by.is_superuser
                 and not is_project_participant(self.project, self.created_by_id)
             ):
-                errors[NON_FIELD_ERRORS] = (
+                errors[NON_FIELD_ERRORS] = gettext(
                     "The creator must be the project owner or a member of "
                     "a team in this project."
                 )
@@ -167,3 +182,71 @@ class Task(Model):
         super().save(*args, **kwargs)
         self._loaded_due_date = self.due_date
         self._loaded_assignee_id = self.assignee_id
+
+
+class Label(Model):
+    """Coloured tag of a project. A task can have many labels."""
+
+    NAME_MAX_LEN = 50
+    COLOR_MAX_LEN = 7
+
+    name = CharField(max_length=NAME_MAX_LEN)
+    color = CharField(
+        max_length=COLOR_MAX_LEN,
+        default="#808080",
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")],
+        help_text=gettext_lazy("HEX colour, for example #ff0000."),
+    )
+    project = ForeignKey(
+        to="projects.Project",
+        on_delete=CASCADE,
+        related_name="labels",
+    )
+
+    class Meta:
+        db_table = "task_labels"
+        ordering = ("name",)
+        constraints = [
+            UniqueConstraint(fields=("project", "name"), name="unique_label_name_in_project"),
+        ]
+
+    def __str__(self) -> str:
+        """How the object looks in the admin and in the shell."""
+        return self.name
+
+
+class TimeEntry(Model):
+    """Time that a user spent on a task."""
+
+    NOTE_MAX_LEN = 255
+
+    task = ForeignKey(
+        to=Task,
+        on_delete=CASCADE,
+        related_name="time_entries",
+    )
+    user = ForeignKey(
+        to=settings.AUTH_USER_MODEL,
+        on_delete=PROTECT,
+        related_name="time_entries",
+    )
+    minutes = PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(24 * 60)],
+    )
+    note = CharField(max_length=NOTE_MAX_LEN, blank=True, default="")
+    spent_on = DateField(default=django_timezone.localdate)
+    created_at = DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "time_entries"
+        ordering = ("-id",)
+        constraints = [
+            CheckConstraint(
+                condition=Q(minutes__gte=1) & Q(minutes__lte=24 * 60),
+                name="time_entry_minutes_1_to_1440",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """How the object looks in the admin and in the shell."""
+        return f"{self.minutes} min on {self.task}"

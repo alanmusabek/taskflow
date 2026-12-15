@@ -194,9 +194,21 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 
 CELERY_BEAT_SCHEDULE = {
-    "accounts-delete-unverified-users": {
+        "accounts-delete-unverified-users": {
         "task": "apps.accounts.tasks.delete_unverified_users",
         "schedule": crontab(hour=3, minute=0),
+    },
+    "comments-daily-digest": {
+        "task": "apps.comments.tasks.send_daily_comment_digest",
+        "schedule": crontab(hour=8, minute=0),
+    },
+    "projects-deadline-reminders": {
+        "task": "apps.projects.tasks.send_deadline_reminders",
+        "schedule": crontab(hour=4, minute=0),  # 09:00 in Kazakhstan
+    },
+    "tasks-overdue-digest": {
+        "task": "send_overdue_tasks_digest",
+        "schedule": crontab(hour=4, minute=0),  # 09:00 in Kazakhstan
     },
 }
 

@@ -1,7 +1,7 @@
 
 from django.contrib import admin
 
-from .models import Project
+from .models import Milestone, Project, ProjectLink
 
 
 @admin.register(Project)
@@ -17,3 +17,5 @@ class ProjectAdmin(admin.ModelAdmin):
     search_fields = ("name", "description", "owner__email")
     ordering = ("-created_at",)
     readonly_fields = ("created_at", "updated_at")
+
+admin.site.register([Milestone, ProjectLink])

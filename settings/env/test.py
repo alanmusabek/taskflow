@@ -1,6 +1,10 @@
-from .base import *
+"""Settings for `python manage.py test`: no Redis, no real Celery worker."""
+
+from settings.base import *  # noqa: F401,F403
+
 
 DEBUG = False
+ALLOWED_HOSTS = ["testserver", "localhost"]
 
 # Tests must not need a running Redis server.
 CACHES = {
@@ -8,6 +12,7 @@ CACHES = {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
     }
 }
+PUBSUB_ENABLED = False
 
 # Run Celery tasks immediately inside the test process.
 CELERY_TASK_ALWAYS_EAGER = True

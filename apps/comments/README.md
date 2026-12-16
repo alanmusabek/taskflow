@@ -67,7 +67,7 @@ when a comment or a reaction is created or deleted.
 
 On-demand tasks are started with `transaction.on_commit`, so they never see a
 comment that is not saved yet. Notifications are created with `notify()` from
-`apps.accounts.extras.services`.
+`apps.accounts.services`.
 
 Run locally (Redis must be running):
 

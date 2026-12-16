@@ -6,4 +6,3 @@ djangorestframework-simplejwt
 django-filter
 redis
 celery[redis]
-django-ratelimit

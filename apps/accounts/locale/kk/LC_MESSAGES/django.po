@@ -5,170 +5,278 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: TaskFlow\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 11:36+0500\n"
+"POT-Creation-Date: 2026-12-15 22:36+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: .\apps\accounts\admin.py:40
-msgid "Personal Information"
-msgstr "Жеке ақпарат"
+#: .\apps\accounts\admin.py:15
+msgid "TaskFlow administration"
+msgstr "TaskFlow әкімшілігі"
 
-#: .\apps\accounts\admin.py:44
-msgid "Permissions"
-msgstr "Рұқсаттар"
+#: .\apps\accounts\admin.py:16
+msgid "TaskFlow admin"
+msgstr "TaskFlow әкімшісі"
 
-#: .\apps\accounts\admin.py:57
-msgid "Important Dates"
-msgstr "Маңызды күндер"
+#: .\apps\accounts\admin.py:17
+msgid "Projects, teams, tasks and comments"
+msgstr "Жобалар, командалар, тапсырмалар және пікірлер"
 
-#: .\apps\accounts\authentication.py:14 .\apps\accounts\serializers.py:122
-msgid "Token has been revoked."
-msgstr "Токеннің күші жойылды."
+#: .\apps\accounts\admin.py:23
+msgid "joined"
+msgstr "тіркелген күні"
 
-#: .\apps\accounts\extras\permissions.py:12
-msgid "You can only access your own data."
-msgstr "Сіз тек өз деректеріңізбен жұмыс істей аласыз."
+#: .\apps\accounts\admin.py:28
+msgid "Today"
+msgstr "Бүгін"
 
-#: .\apps\accounts\extras\permissions.py:24
-msgid "Only staff can create notifications."
-msgstr "Хабарландыруларды тек қызметкерлер жасай алады."
+#: .\apps\accounts\admin.py:29
+msgid "Last 7 days"
+msgstr "Соңғы 7 күн"
 
-#: .\apps\accounts\extras\serializers.py:21
-msgid "Enter a valid phone number."
-msgstr "Дұрыс телефон нөмірін енгізіңіз."
+#: .\apps\accounts\admin.py:30
+msgid "Last 30 days"
+msgstr "Соңғы 30 күн"
 
-#: .\apps\accounts\extras\serializers.py:27
-msgid "You already have a profile."
-msgstr "Сізде профиль бұрыннан бар."
-
-#: .\apps\accounts\managers.py:13
-msgid "Email address is required."
-msgstr "Электрондық пошта мекенжайы міндетті."
-
-#: .\apps\accounts\managers.py:38
-msgid "Superuser must have is_staff=True."
-msgstr "Суперпайдаланушыда is_staff=True болуы керек."
-
-#: .\apps\accounts\managers.py:41
-msgid "Superuser must have is_superuser=True."
-msgstr "Суперпайдаланушыда is_superuser=True болуы керек."
-
-#: .\apps\accounts\models.py:11
-msgid "English"
-msgstr "Ағылшын тілі"
-
-#: .\apps\accounts\models.py:12
-msgid "Russian"
-msgstr "Орыс тілі"
-
-#: .\apps\accounts\models.py:13
-msgid "Kazakh"
-msgstr "Қазақ тілі"
-
-#: .\apps\accounts\models.py:18
-msgid "email address"
-msgstr "электрондық пошта мекенжайы"
-
-#: .\apps\accounts\models.py:23
-msgid "first name"
-msgstr "аты"
-
-#: .\apps\accounts\models.py:28
-msgid "last name"
-msgstr "тегі"
-
-#: .\apps\accounts\models.py:33
-msgid "preferred language"
-msgstr "таңдаулы тіл"
-
-#: .\apps\accounts\models.py:40
-msgid "email verified"
-msgstr "email расталған"
-
-#: .\apps\accounts\models.py:50 .\apps\accounts\models.py:67
-#: .\apps\accounts\models.py:87
-msgid "user"
-msgstr "пайдаланушы"
-
-#: .\apps\accounts\models.py:51
-msgid "users"
-msgstr "пайдаланушылар"
-
-#: .\apps\accounts\models.py:69
-msgid "bio"
-msgstr "өзі туралы"
-
-#: .\apps\accounts\models.py:70
-msgid "phone"
-msgstr "телефон"
-
-#: .\apps\accounts\models.py:71
-msgid "position"
-msgstr "лауазымы"
-
-#: .\apps\accounts\models.py:72
-msgid "updated at"
-msgstr "жаңартылған уақыты"
-
-#: .\apps\accounts\models.py:75
+#: .\apps\accounts\admin.py:44 .\apps\accounts\models.py:112
 msgid "profile"
 msgstr "профиль"
 
-#: .\apps\accounts\models.py:76
+#: .\apps\accounts\admin.py:81
+msgid "Personal information"
+msgstr "Жеке ақпарат"
+
+#: .\apps\accounts\admin.py:85
+msgid "Permissions"
+msgstr "Рұқсаттар"
+
+#: .\apps\accounts\admin.py:98
+msgid "Important dates"
+msgstr "Маңызды күндер"
+
+#: .\apps\accounts\admin.py:121
+msgid "projects"
+msgstr "жобалар"
+
+#: .\apps\accounts\admin.py:125
+msgid "Mark email as verified"
+msgstr "Email расталды деп белгілеу"
+
+#: .\apps\accounts\admin.py:130
+#, python-format
+msgid "%d user was verified."
+msgid_plural "%d users were verified."
+msgstr[0] "%d пайдаланушы расталды."
+msgstr[1] "%d пайдаланушы расталды."
+
+#: .\apps\accounts\admin.py:133
+msgid "Deactivate selected users"
+msgstr "Таңдалған пайдаланушыларды өшіру"
+
+#: .\apps\accounts\admin.py:139
+#, python-format
+msgid "%d user was deactivated."
+msgid_plural "%d users were deactivated."
+msgstr[0] "%d пайдаланушы өшірілді."
+msgstr[1] "%d пайдаланушы өшірілді."
+
+#: .\apps\accounts\admin.py:157
+msgid "About"
+msgstr "Өзі туралы"
+
+#: .\apps\accounts\admin.py:158
+msgid "Dates"
+msgstr "Күндер"
+
+#: .\apps\accounts\admin.py:165
+msgid "state"
+msgstr "күйі"
+
+#: .\apps\accounts\admin.py:170
+msgid "Unread"
+msgstr "Оқылмаған"
+
+#: .\apps\accounts\admin.py:171
+msgid "Unread for more than 7 days"
+msgstr "7 күннен артық оқылмаған"
+
+#: .\apps\accounts\admin.py:199
+msgid "State"
+msgstr "Күйі"
+
+#: .\apps\accounts\admin.py:202
+msgid "Mark as read"
+msgstr "Оқылды деп белгілеу"
+
+#: .\apps\accounts\admin.py:211
+#, python-format
+msgid "%d notification was marked as read."
+msgid_plural "%d notifications were marked as read."
+msgstr[0] "%d хабарлама оқылды деп белгіленді."
+msgstr[1] "%d хабарлама оқылды деп белгіленді."
+
+#: .\apps\accounts\apps.py:8
+msgid "Accounts"
+msgstr "Аккаунттар"
+
+#: .\apps\accounts\authentication.py:14 .\apps\accounts\serializers.py:181
+msgid "Token has been revoked."
+msgstr "Токеннің күші жойылды."
+
+#: .\apps\accounts\managers.py:21
+msgid "Email address is required."
+msgstr "Электрондық пошта мекенжайы міндетті."
+
+#: .\apps\accounts\managers.py:41
+msgid "Superuser must have is_staff=True."
+msgstr "Суперпайдаланушыда is_staff=True болуы керек."
+
+#: .\apps\accounts\managers.py:43
+msgid "Superuser must have is_superuser=True."
+msgstr "Суперпайдаланушыда is_superuser=True болуы керек."
+
+#: .\apps\accounts\models.py:30
+msgid "English"
+msgstr "Ағылшын тілі"
+
+#: .\apps\accounts\models.py:31
+msgid "Russian"
+msgstr "Орыс тілі"
+
+#: .\apps\accounts\models.py:32
+msgid "Kazakh"
+msgstr "Қазақ тілі"
+
+#: .\apps\accounts\models.py:40
+msgid "email address"
+msgstr "электрондық пошта мекенжайы"
+
+#: .\apps\accounts\models.py:42
+msgid "Used to log in. Saved in lower case."
+msgstr "Кіру үшін қолданылады. Кіші әріппен сақталады."
+
+#: .\apps\accounts\models.py:44
+msgid "first name"
+msgstr "аты"
+
+#: .\apps\accounts\models.py:45
+msgid "last name"
+msgstr "тегі"
+
+#: .\apps\accounts\models.py:47
+msgid "preferred language"
+msgstr "таңдаулы тіл"
+
+#: .\apps\accounts\models.py:51
+msgid "Language of the API answers and emails."
+msgstr "API жауаптары мен хаттардың тілі."
+
+#: .\apps\accounts\models.py:54
+msgid "email verified"
+msgstr "email расталған"
+
+#: .\apps\accounts\models.py:56
+msgid "The user entered the code from the email."
+msgstr "Пайдаланушы хаттағы кодты енгізді."
+
+#: .\apps\accounts\models.py:66 .\apps\accounts\models.py:96 .\apps\accounts\models.py:128
+msgid "user"
+msgstr "пайдаланушы"
+
+#: .\apps\accounts\models.py:67
+msgid "users"
+msgstr "пайдаланушылар"
+
+#: .\apps\accounts\models.py:98
+msgid "bio"
+msgstr "өзі туралы"
+
+#: .\apps\accounts\models.py:100
+msgid "phone"
+msgstr "телефон"
+
+#: .\apps\accounts\models.py:104
+msgid "Enter a valid phone number."
+msgstr "Дұрыс телефон нөмірін енгізіңіз."
+
+#: .\apps\accounts\models.py:105
+msgid "For example +7 701 000 00 00."
+msgstr "Мысалы, +7 701 000 00 00."
+
+#: .\apps\accounts\models.py:107
+msgid "position"
+msgstr "лауазымы"
+
+#: .\apps\accounts\models.py:108
+msgid "updated at"
+msgstr "жаңартылған уақыты"
+
+#: .\apps\accounts\models.py:113
 msgid "profiles"
 msgstr "профильдер"
 
-#: .\apps\accounts\models.py:89
+#: .\apps\accounts\models.py:130
 msgid "title"
 msgstr "тақырып"
 
-#: .\apps\accounts\models.py:90
+#: .\apps\accounts\models.py:131
 msgid "message"
 msgstr "хабарлама"
 
-#: .\apps\accounts\models.py:91
+#: .\apps\accounts\models.py:132
 msgid "read"
 msgstr "оқылды"
 
-#: .\apps\accounts\models.py:92
+#: .\apps\accounts\models.py:133
 msgid "created at"
 msgstr "құрылған уақыты"
 
-#: .\apps\accounts\models.py:96
+#: .\apps\accounts\models.py:138
 msgid "notification"
 msgstr "хабарландыру"
 
-#: .\apps\accounts\models.py:97
+#: .\apps\accounts\models.py:139
 msgid "notifications"
 msgstr "хабарландырулар"
 
-#: .\apps\accounts\permissions.py:12
+#: .\apps\accounts\permissions.py:18
 msgid "You can only manage your own account."
 msgstr "Сіз тек өз аккаунтыңызды басқара аласыз."
 
-#: .\apps\accounts\serializers.py:60
-msgid "A user with this email already exists."
-msgstr "Бұл email-мен тіркелген пайдаланушы бар."
+#: .\apps\accounts\permissions.py:34
+msgid "You can only access your own data."
+msgstr "Сіз тек өз деректеріңізбен жұмыс істей аласыз."
 
-#: .\apps\accounts\serializers.py:67
-msgid "Passwords do not match."
-msgstr "Құпиясөздер сәйкес келмейді."
+#: .\apps\accounts\permissions.py:46
+msgid "Only staff can create notifications."
+msgstr "Хабарландыруларды тек қызметкерлер жасай алады."
 
-#: .\apps\accounts\serializers.py:101
+#: .\apps\accounts\serializers.py:29
 msgid "Invalid email or password."
 msgstr "Email немесе құпиясөз қате."
 
-#: .\apps\accounts\serializers.py:114
-msgid "Please verify your email first."
-msgstr "Алдымен email-ді растаңыз."
+#: .\apps\accounts\serializers.py:126
+msgid "A user with this email already exists."
+msgstr "Бұл email-мен тіркелген пайдаланушы бар."
+
+#: .\apps\accounts\serializers.py:131
+msgid "Passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+#: .\apps\accounts\serializers.py:179
+msgid "Token is invalid or expired."
+msgstr "Токен қате немесе мерзімі өткен."
+
+#: .\apps\accounts\serializers.py:246
+msgid "You already have a profile."
+msgstr "Сізде профиль бұрыннан бар."
 
 #: .\apps\accounts\tasks.py:22
 msgid "Verify your TaskFlow email"
@@ -189,35 +297,41 @@ msgstr "TaskFlow-ға қош келдіңіз!"
 
 #: .\apps\accounts\tasks.py:43
 #, python-format
-msgid ""
-"Hello, %(name)s! Your email is verified. You can now create projects and "
-"tasks."
+msgid "Hello, %(name)s! Your email is verified. You can now create projects and tasks."
 msgstr "Сәлеметсіз бе, %(name)s! Email расталды. Енді жобалар мен тапсырмалар жасай аласыз."
 
-#: .\apps\accounts\views.py:124
-msgid "Invalid refresh token."
-msgstr "Refresh-токен жарамсыз."
-
-#: .\apps\accounts\views.py:130
-msgid "This token belongs to another user."
-msgstr "Бұл токен басқа пайдаланушыға тиесілі."
-
-#: .\apps\accounts\views.py:156 .\apps\accounts\views.py:218
+#: .\apps\accounts\views.py:156 .\apps\accounts\views.py:254
 msgid "Invalid or expired code."
 msgstr "Код қате немесе мерзімі өтіп кеткен."
 
-#: .\apps\accounts\views.py:164
+#: .\apps\accounts\views.py:162
 msgid "Email verified. You can log in now."
 msgstr "Email расталды. Енді жүйеге кіре аласыз."
 
-#: .\apps\accounts\views.py:183
+#: .\apps\accounts\views.py:175
 msgid "If the account exists, a new code has been sent."
 msgstr "Аккаунт бар болса, жаңа код жіберілді."
 
-#: .\apps\accounts\views.py:203
+#: .\apps\accounts\views.py:190
+msgid "Please verify your email first."
+msgstr "Алдымен email-ді растаңыз."
+
+#: .\apps\accounts\views.py:220
+msgid "Invalid refresh token."
+msgstr "Refresh-токен жарамсыз."
+
+#: .\apps\accounts\views.py:223
+msgid "This token belongs to another user."
+msgstr "Бұл токен басқа пайдаланушыға тиесілі."
+
+#: .\apps\accounts\views.py:240
 msgid "If the account exists, a reset code has been sent."
 msgstr "Аккаунт бар болса, құпиясөзді қалпына келтіру коды жіберілді."
 
-#: .\apps\accounts\views.py:225
+#: .\apps\accounts\views.py:258
 msgid "Password has been changed. You can log in now."
 msgstr "Құпиясөз өзгертілді. Енді жүйеге кіре аласыз."
+
+#: .\apps\accounts\views.py:440
+msgid "You don't have a profile yet."
+msgstr "Сізде әлі профиль жоқ."

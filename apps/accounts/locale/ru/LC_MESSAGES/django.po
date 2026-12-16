@@ -5,172 +5,284 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: TaskFlow\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 11:36+0500\n"
+"POT-Creation-Date: 2026-12-15 22:36+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
-"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: .\apps\accounts\admin.py:40
-msgid "Personal Information"
-msgstr "Личная информация"
+#: .\apps\accounts\admin.py:15
+msgid "TaskFlow administration"
+msgstr "Администрирование TaskFlow"
 
-#: .\apps\accounts\admin.py:44
-msgid "Permissions"
-msgstr "Права доступа"
+#: .\apps\accounts\admin.py:16
+msgid "TaskFlow admin"
+msgstr "Админка TaskFlow"
 
-#: .\apps\accounts\admin.py:57
-msgid "Important Dates"
-msgstr "Важные даты"
+#: .\apps\accounts\admin.py:17
+msgid "Projects, teams, tasks and comments"
+msgstr "Проекты, команды, задачи и комментарии"
 
-#: .\apps\accounts\authentication.py:14 .\apps\accounts\serializers.py:122
-msgid "Token has been revoked."
-msgstr "Токен был отозван."
+#: .\apps\accounts\admin.py:23
+msgid "joined"
+msgstr "дата регистрации"
 
-#: .\apps\accounts\extras\permissions.py:12
-msgid "You can only access your own data."
-msgstr "Вы можете работать только со своими данными."
+#: .\apps\accounts\admin.py:28
+msgid "Today"
+msgstr "Сегодня"
 
-#: .\apps\accounts\extras\permissions.py:24
-msgid "Only staff can create notifications."
-msgstr "Только сотрудники могут создавать уведомления."
+#: .\apps\accounts\admin.py:29
+msgid "Last 7 days"
+msgstr "За 7 дней"
 
-#: .\apps\accounts\extras\serializers.py:21
-msgid "Enter a valid phone number."
-msgstr "Введите корректный номер телефона."
+#: .\apps\accounts\admin.py:30
+msgid "Last 30 days"
+msgstr "За 30 дней"
 
-#: .\apps\accounts\extras\serializers.py:27
-msgid "You already have a profile."
-msgstr "У вас уже есть профиль."
-
-#: .\apps\accounts\managers.py:13
-msgid "Email address is required."
-msgstr "Адрес электронной почты обязателен."
-
-#: .\apps\accounts\managers.py:38
-msgid "Superuser must have is_staff=True."
-msgstr "Суперпользователь должен иметь is_staff=True."
-
-#: .\apps\accounts\managers.py:41
-msgid "Superuser must have is_superuser=True."
-msgstr "Суперпользователь должен иметь is_superuser=True."
-
-#: .\apps\accounts\models.py:11
-msgid "English"
-msgstr "Английский"
-
-#: .\apps\accounts\models.py:12
-msgid "Russian"
-msgstr "Русский"
-
-#: .\apps\accounts\models.py:13
-msgid "Kazakh"
-msgstr "Казахский"
-
-#: .\apps\accounts\models.py:18
-msgid "email address"
-msgstr "адрес электронной почты"
-
-#: .\apps\accounts\models.py:23
-msgid "first name"
-msgstr "имя"
-
-#: .\apps\accounts\models.py:28
-msgid "last name"
-msgstr "фамилия"
-
-#: .\apps\accounts\models.py:33
-msgid "preferred language"
-msgstr "предпочитаемый язык"
-
-#: .\apps\accounts\models.py:40
-msgid "email verified"
-msgstr "email подтверждён"
-
-#: .\apps\accounts\models.py:50 .\apps\accounts\models.py:67
-#: .\apps\accounts\models.py:87
-msgid "user"
-msgstr "пользователь"
-
-#: .\apps\accounts\models.py:51
-msgid "users"
-msgstr "пользователи"
-
-#: .\apps\accounts\models.py:69
-msgid "bio"
-msgstr "о себе"
-
-#: .\apps\accounts\models.py:70
-msgid "phone"
-msgstr "телефон"
-
-#: .\apps\accounts\models.py:71
-msgid "position"
-msgstr "должность"
-
-#: .\apps\accounts\models.py:72
-msgid "updated at"
-msgstr "обновлено"
-
-#: .\apps\accounts\models.py:75
+#: .\apps\accounts\admin.py:44 .\apps\accounts\models.py:112
 msgid "profile"
 msgstr "профиль"
 
-#: .\apps\accounts\models.py:76
+#: .\apps\accounts\admin.py:81
+msgid "Personal information"
+msgstr "Личная информация"
+
+#: .\apps\accounts\admin.py:85
+msgid "Permissions"
+msgstr "Права доступа"
+
+#: .\apps\accounts\admin.py:98
+msgid "Important dates"
+msgstr "Важные даты"
+
+#: .\apps\accounts\admin.py:121
+msgid "projects"
+msgstr "проекты"
+
+#: .\apps\accounts\admin.py:125
+msgid "Mark email as verified"
+msgstr "Отметить email как подтверждённый"
+
+#: .\apps\accounts\admin.py:130
+#, python-format
+msgid "%d user was verified."
+msgid_plural "%d users were verified."
+msgstr[0] "%d пользователь подтверждён."
+msgstr[1] "%d пользователя подтверждены."
+msgstr[2] "%d пользователей подтверждено."
+msgstr[3] "%d пользователей подтверждено."
+
+#: .\apps\accounts\admin.py:133
+msgid "Deactivate selected users"
+msgstr "Деактивировать выбранных пользователей"
+
+#: .\apps\accounts\admin.py:139
+#, python-format
+msgid "%d user was deactivated."
+msgid_plural "%d users were deactivated."
+msgstr[0] "%d пользователь деактивирован."
+msgstr[1] "%d пользователя деактивированы."
+msgstr[2] "%d пользователей деактивировано."
+msgstr[3] "%d пользователей деактивировано."
+
+#: .\apps\accounts\admin.py:157
+msgid "About"
+msgstr "О себе"
+
+#: .\apps\accounts\admin.py:158
+msgid "Dates"
+msgstr "Даты"
+
+#: .\apps\accounts\admin.py:165
+msgid "state"
+msgstr "состояние"
+
+#: .\apps\accounts\admin.py:170
+msgid "Unread"
+msgstr "Непрочитанные"
+
+#: .\apps\accounts\admin.py:171
+msgid "Unread for more than 7 days"
+msgstr "Не прочитаны больше 7 дней"
+
+#: .\apps\accounts\admin.py:199
+msgid "State"
+msgstr "Состояние"
+
+#: .\apps\accounts\admin.py:202
+msgid "Mark as read"
+msgstr "Отметить как прочитанные"
+
+#: .\apps\accounts\admin.py:211
+#, python-format
+msgid "%d notification was marked as read."
+msgid_plural "%d notifications were marked as read."
+msgstr[0] "%d уведомление отмечено как прочитанное."
+msgstr[1] "%d уведомления отмечены как прочитанные."
+msgstr[2] "%d уведомлений отмечено как прочитанные."
+msgstr[3] "%d уведомлений отмечено как прочитанные."
+
+#: .\apps\accounts\apps.py:8
+msgid "Accounts"
+msgstr "Аккаунты"
+
+#: .\apps\accounts\authentication.py:14 .\apps\accounts\serializers.py:181
+msgid "Token has been revoked."
+msgstr "Токен был отозван."
+
+#: .\apps\accounts\managers.py:21
+msgid "Email address is required."
+msgstr "Адрес электронной почты обязателен."
+
+#: .\apps\accounts\managers.py:41
+msgid "Superuser must have is_staff=True."
+msgstr "Суперпользователь должен иметь is_staff=True."
+
+#: .\apps\accounts\managers.py:43
+msgid "Superuser must have is_superuser=True."
+msgstr "Суперпользователь должен иметь is_superuser=True."
+
+#: .\apps\accounts\models.py:30
+msgid "English"
+msgstr "Английский"
+
+#: .\apps\accounts\models.py:31
+msgid "Russian"
+msgstr "Русский"
+
+#: .\apps\accounts\models.py:32
+msgid "Kazakh"
+msgstr "Казахский"
+
+#: .\apps\accounts\models.py:40
+msgid "email address"
+msgstr "адрес электронной почты"
+
+#: .\apps\accounts\models.py:42
+msgid "Used to log in. Saved in lower case."
+msgstr "Используется для входа. Хранится в нижнем регистре."
+
+#: .\apps\accounts\models.py:44
+msgid "first name"
+msgstr "имя"
+
+#: .\apps\accounts\models.py:45
+msgid "last name"
+msgstr "фамилия"
+
+#: .\apps\accounts\models.py:47
+msgid "preferred language"
+msgstr "предпочитаемый язык"
+
+#: .\apps\accounts\models.py:51
+msgid "Language of the API answers and emails."
+msgstr "Язык ответов API и писем."
+
+#: .\apps\accounts\models.py:54
+msgid "email verified"
+msgstr "email подтверждён"
+
+#: .\apps\accounts\models.py:56
+msgid "The user entered the code from the email."
+msgstr "Пользователь ввёл код из письма."
+
+#: .\apps\accounts\models.py:66 .\apps\accounts\models.py:96 .\apps\accounts\models.py:128
+msgid "user"
+msgstr "пользователь"
+
+#: .\apps\accounts\models.py:67
+msgid "users"
+msgstr "пользователи"
+
+#: .\apps\accounts\models.py:98
+msgid "bio"
+msgstr "о себе"
+
+#: .\apps\accounts\models.py:100
+msgid "phone"
+msgstr "телефон"
+
+#: .\apps\accounts\models.py:104
+msgid "Enter a valid phone number."
+msgstr "Введите корректный номер телефона."
+
+#: .\apps\accounts\models.py:105
+msgid "For example +7 701 000 00 00."
+msgstr "Например, +7 701 000 00 00."
+
+#: .\apps\accounts\models.py:107
+msgid "position"
+msgstr "должность"
+
+#: .\apps\accounts\models.py:108
+msgid "updated at"
+msgstr "обновлено"
+
+#: .\apps\accounts\models.py:113
 msgid "profiles"
 msgstr "профили"
 
-#: .\apps\accounts\models.py:89
+#: .\apps\accounts\models.py:130
 msgid "title"
 msgstr "заголовок"
 
-#: .\apps\accounts\models.py:90
+#: .\apps\accounts\models.py:131
 msgid "message"
 msgstr "сообщение"
 
-#: .\apps\accounts\models.py:91
+#: .\apps\accounts\models.py:132
 msgid "read"
 msgstr "прочитано"
 
-#: .\apps\accounts\models.py:92
+#: .\apps\accounts\models.py:133
 msgid "created at"
 msgstr "создано"
 
-#: .\apps\accounts\models.py:96
+#: .\apps\accounts\models.py:138
 msgid "notification"
 msgstr "уведомление"
 
-#: .\apps\accounts\models.py:97
+#: .\apps\accounts\models.py:139
 msgid "notifications"
 msgstr "уведомления"
 
-#: .\apps\accounts\permissions.py:12
+#: .\apps\accounts\permissions.py:18
 msgid "You can only manage your own account."
 msgstr "Вы можете управлять только своим аккаунтом."
 
-#: .\apps\accounts\serializers.py:60
-msgid "A user with this email already exists."
-msgstr "Пользователь с таким email уже существует."
+#: .\apps\accounts\permissions.py:34
+msgid "You can only access your own data."
+msgstr "Вы можете работать только со своими данными."
 
-#: .\apps\accounts\serializers.py:67
-msgid "Passwords do not match."
-msgstr "Пароли не совпадают."
+#: .\apps\accounts\permissions.py:46
+msgid "Only staff can create notifications."
+msgstr "Только сотрудники могут создавать уведомления."
 
-#: .\apps\accounts\serializers.py:101
+#: .\apps\accounts\serializers.py:29
 msgid "Invalid email or password."
 msgstr "Неверный email или пароль."
 
-#: .\apps\accounts\serializers.py:114
-msgid "Please verify your email first."
-msgstr "Сначала подтвердите свой email."
+#: .\apps\accounts\serializers.py:126
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
+
+#: .\apps\accounts\serializers.py:131
+msgid "Passwords do not match."
+msgstr "Пароли не совпадают."
+
+#: .\apps\accounts\serializers.py:179
+msgid "Token is invalid or expired."
+msgstr "Токен неверный или просрочен."
+
+#: .\apps\accounts\serializers.py:246
+msgid "You already have a profile."
+msgstr "У вас уже есть профиль."
 
 #: .\apps\accounts\tasks.py:22
 msgid "Verify your TaskFlow email"
@@ -191,35 +303,41 @@ msgstr "Добро пожаловать в TaskFlow!"
 
 #: .\apps\accounts\tasks.py:43
 #, python-format
-msgid ""
-"Hello, %(name)s! Your email is verified. You can now create projects and "
-"tasks."
+msgid "Hello, %(name)s! Your email is verified. You can now create projects and tasks."
 msgstr "Здравствуйте, %(name)s! Ваш email подтверждён. Теперь вы можете создавать проекты и задачи."
 
-#: .\apps\accounts\views.py:124
-msgid "Invalid refresh token."
-msgstr "Недействительный refresh-токен."
-
-#: .\apps\accounts\views.py:130
-msgid "This token belongs to another user."
-msgstr "Этот токен принадлежит другому пользователю."
-
-#: .\apps\accounts\views.py:156 .\apps\accounts\views.py:218
+#: .\apps\accounts\views.py:156 .\apps\accounts\views.py:254
 msgid "Invalid or expired code."
 msgstr "Неверный или просроченный код."
 
-#: .\apps\accounts\views.py:164
+#: .\apps\accounts\views.py:162
 msgid "Email verified. You can log in now."
 msgstr "Email подтверждён. Теперь вы можете войти."
 
-#: .\apps\accounts\views.py:183
+#: .\apps\accounts\views.py:175
 msgid "If the account exists, a new code has been sent."
 msgstr "Если аккаунт существует, новый код отправлен."
 
-#: .\apps\accounts\views.py:203
+#: .\apps\accounts\views.py:190
+msgid "Please verify your email first."
+msgstr "Сначала подтвердите свой email."
+
+#: .\apps\accounts\views.py:220
+msgid "Invalid refresh token."
+msgstr "Недействительный refresh-токен."
+
+#: .\apps\accounts\views.py:223
+msgid "This token belongs to another user."
+msgstr "Этот токен принадлежит другому пользователю."
+
+#: .\apps\accounts\views.py:240
 msgid "If the account exists, a reset code has been sent."
 msgstr "Если аккаунт существует, код для сброса пароля отправлен."
 
-#: .\apps\accounts\views.py:225
+#: .\apps\accounts\views.py:258
 msgid "Password has been changed. You can log in now."
 msgstr "Пароль изменён. Теперь вы можете войти."
+
+#: .\apps\accounts\views.py:440
+msgid "You don't have a profile yet."
+msgstr "У вас ещё нет профиля."

@@ -1,96 +1,31 @@
+from typing import Any, Optional
 
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from django.utils.translation import gettext_lazy as _
+from rest_framework.permissions import SAFE_METHODS, BasePermission
+from rest_framework.request import Request as DRFRequest
 
-from apps.teams.models import Team, TeamMeeting, Membership
+from .models import Membership, Team, TeamMeeting
+from .services import is_team_lead_or_owner, is_team_member
 
 
-def get_team(obj):
+def get_team(obj: Any) -> Optional[Team]:
     if isinstance(obj, Team):
         return obj
-
-    if isinstance(obj, TeamMeeting):
+    if isinstance(obj, (Membership, TeamMeeting)):
         return obj.team
-
-    if isinstance(obj, Membership):
-        return obj.team
-
     return None
 
 
-class IsTeamMemberReadOnly(BasePermission):
+class IsTeamMemberOrLeadCanChange(BasePermission):
+    message = _("Only the team lead or the project owner can do this.")
 
-    def has_permission(self, request, view):
+    def has_permission(self, request: DRFRequest, view: Any) -> bool:
         return bool(request.user and request.user.is_authenticated)
 
-    def has_object_permission(self, request, view, obj):
-        if request.method not in SAFE_METHODS:
-            return False
-
+    def has_object_permission(self, request: DRFRequest, view: Any, obj: Any) -> bool:
         team = get_team(obj)
-
         if team is None:
             return False
-
-        return Membership.objects.filter(
-            team=team,
-            user=request.user
-        ).exists()
-
-
-class IsProjectOwnerForTeam(BasePermission):
-
-    def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated)
-
-    def has_object_permission(self, request, view, obj):
-        team = get_team(obj)
-
-        if team is None:
-            return False
-
-        return team.project.owner_id == request.user.id
-
-
-class IsTeamLeadOrProjectOwner(BasePermission):
-
-    def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated)
-
-    def has_object_permission(self, request, view, obj):
-        team = get_team(obj)
-
-        if team is None:
-            return False
-
-        if team.project.owner_id == request.user.id:
-            return True
-
-        return Membership.objects.filter(
-            team=team,
-            user=request.user,
-            role=Membership.ROLE_LEAD
-        ).exists()
-
-
-class CanManageTeamMeetingPermission(BasePermission):
-
-    def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated)
-
-    def has_object_permission(self, request, view, obj):
-        team = obj.team
-
-        if team.project.owner_id == request.user.id:
-            return True
-
-        membership = Membership.objects.filter(
-            team=team,
-            user=request.user
-        )
-
         if request.method in SAFE_METHODS:
-            return membership.exists()
-
-        return membership.filter(
-            role=Membership.ROLE_LEAD
-        ).exists()
+            return is_team_member(request.user, team)
+        return is_team_lead_or_owner(request.user, team)

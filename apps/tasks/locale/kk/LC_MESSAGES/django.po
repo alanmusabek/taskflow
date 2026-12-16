@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TaskFlow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 18:20+0500\n"
+"POT-Creation-Date: 2026-12-16 18:52+0500\n"
 "PO-Revision-Date: 2026-12-16 18:30+0500\n"
 "Last-Translator: TaskFlow team\n"
 "Language-Team: Kazakh\n"
@@ -37,23 +37,23 @@ msgstr "Уақыт"
 msgid "Tasks"
 msgstr "Тапсырмалар"
 
-#: forms.py:19
+#: forms.py:20
 msgid "e.g. Implement Authentication"
 msgstr "мысалы, Авторизацияны жасау"
 
-#: forms.py:23 models.py:93
+#: forms.py:24 models.py:93
 msgid "Deadline"
 msgstr "Мерзім"
 
-#: forms.py:30
+#: forms.py:31
 msgid "Title must have at least 3 characters."
 msgstr "Атауы кемінде 3 таңбадан тұруы керек."
 
-#: forms.py:37
+#: forms.py:38
 msgid "A finished task must have an assignee."
 msgstr "Орындалған тапсырманың орындаушысы болуы керек."
 
-#: forms.py:45 serializers.py:61
+#: forms.py:46 serializers.py:61
 #, python-format
 msgid "Label '%(name)s' belongs to another project."
 msgstr "'%(name)s' белгісі басқа жобаға тиесілі."
@@ -201,27 +201,31 @@ msgstr "уақыт жазбасы"
 msgid "time entries"
 msgstr "уақыт жазбалары"
 
-#: permissions.py:18
+#: permissions.py:19
 msgid "Permission denied! You can't change this task."
 msgstr "Рұқсат жоқ! Сіз бұл тапсырманы өзгерте алмайсыз."
 
-#: permissions.py:33
+#: permissions.py:39
 msgid "Permission denied! Only the project owner can change labels."
 msgstr "Рұқсат жоқ! Белгілерді тек жоба иесі өзгерте алады."
 
-#: permissions.py:51
+#: permissions.py:62
 msgid "Permission denied! This time entry is not yours."
 msgstr "Рұқсат жоқ! Бұл уақыт жазбасы сізге тиесілі емес."
 
-#: serializers.py:259
+#: serializers.py:205
+msgid "Send the new status."
+msgstr "Жаңа күйді көрсетіңіз."
+
+#: serializers.py:265
 msgid "Only the project owner can add labels."
 msgstr "Белгілерді тек жоба иесі қоса алады."
 
-#: serializers.py:281
+#: serializers.py:287
 msgid "The project already has a label with this name."
 msgstr "Жобада мұндай атаулы белгі бар."
 
-#: serializers.py:360
+#: serializers.py:366
 msgid "You have no access to this task."
 msgstr "Сізде бұл тапсырмаға қолжетімділік жоқ."
 
@@ -250,10 +254,10 @@ msgstr[1] "Сізде %(count)d мерзімі өткен тапсырма ба�
 msgid "- %(title)s (due %(date)s)"
 msgstr "- %(title)s (мерзімі %(date)s)"
 
-#: views.py:115
+#: views.py:119
 msgid "Create task"
 msgstr "Тапсырма құру"
 
-#: views.py:156
+#: views.py:162
 msgid "Edit task"
 msgstr "Тапсырманы өзгерту"

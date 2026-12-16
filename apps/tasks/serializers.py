@@ -199,6 +199,12 @@ class TaskStatusSerializer(Serializer):
 
         fields = ("status",)
 
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        """A PATCH request is checked as partial, so "required" alone doesn't stop an empty body."""
+        if "status" not in attrs:
+            raise ValidationError({"status": [gettext("Send the new status.")]})
+        return attrs
+
 
 # ----------------------------------------------
 # Label

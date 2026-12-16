@@ -292,6 +292,11 @@ class TaskApiTests(BaseCase):
         r = self.api.get(f"{TASKS_URL}?project=12345")
         self.assertEqual(r.data["count"], 0)
 
+    def test_change_status_without_status_gives_400(self):
+        r = self.api.patch(f"{TASKS_URL}/{self.task.pk}/status", {}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("status", r.data)
+
     def test_without_token_is_401(self):
         anonymous_api = APIClient()
         self.assertEqual(anonymous_api.get(TASKS_URL).status_code, 401)

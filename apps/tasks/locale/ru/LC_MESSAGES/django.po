@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TaskFlow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 18:20+0500\n"
+"POT-Creation-Date: 2026-12-16 18:52+0500\n"
 "PO-Revision-Date: 2026-12-16 18:30+0500\n"
 "Last-Translator: TaskFlow team\n"
 "Language-Team: Russian\n"
@@ -37,23 +37,23 @@ msgstr "Время"
 msgid "Tasks"
 msgstr "Задачи"
 
-#: forms.py:19
+#: forms.py:20
 msgid "e.g. Implement Authentication"
 msgstr "например, Сделать авторизацию"
 
-#: forms.py:23 models.py:93
+#: forms.py:24 models.py:93
 msgid "Deadline"
 msgstr "Срок"
 
-#: forms.py:30
+#: forms.py:31
 msgid "Title must have at least 3 characters."
 msgstr "Название должно быть не короче 3 символов."
 
-#: forms.py:37
+#: forms.py:38
 msgid "A finished task must have an assignee."
 msgstr "У выполненной задачи должен быть исполнитель."
 
-#: forms.py:45 serializers.py:61
+#: forms.py:46 serializers.py:61
 #, python-format
 msgid "Label '%(name)s' belongs to another project."
 msgstr "Метка '%(name)s' относится к другому проекту."
@@ -203,27 +203,31 @@ msgstr "запись времени"
 msgid "time entries"
 msgstr "записи времени"
 
-#: permissions.py:18
+#: permissions.py:19
 msgid "Permission denied! You can't change this task."
 msgstr "Доступ запрещён! Вы не можете изменять эту задачу."
 
-#: permissions.py:33
+#: permissions.py:39
 msgid "Permission denied! Only the project owner can change labels."
 msgstr "Доступ запрещён! Метки может менять только владелец проекта."
 
-#: permissions.py:51
+#: permissions.py:62
 msgid "Permission denied! This time entry is not yours."
 msgstr "Доступ запрещён! Эта запись времени не ваша."
 
-#: serializers.py:259
+#: serializers.py:205
+msgid "Send the new status."
+msgstr "Укажите новый статус."
+
+#: serializers.py:265
 msgid "Only the project owner can add labels."
 msgstr "Добавлять метки может только владелец проекта."
 
-#: serializers.py:281
+#: serializers.py:287
 msgid "The project already has a label with this name."
 msgstr "В проекте уже есть метка с таким названием."
 
-#: serializers.py:360
+#: serializers.py:366
 msgid "You have no access to this task."
 msgstr "У вас нет доступа к этой задаче."
 
@@ -253,10 +257,10 @@ msgstr[3] "У вас %(count)d просроченные задачи"
 msgid "- %(title)s (due %(date)s)"
 msgstr "- %(title)s (срок %(date)s)"
 
-#: views.py:115
+#: views.py:119
 msgid "Create task"
 msgstr "Создать задачу"
 
-#: views.py:156
+#: views.py:162
 msgid "Edit task"
 msgstr "Изменить задачу"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TaskFlow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:58+0500\n"
+"POT-Creation-Date: 2026-12-16 14:38+0500\n"
 "PO-Revision-Date: 2026-12-16 12:00+0500\n"
 "Last-Translator: TaskFlow team\n"
 "Language-Team: Russian\n"
@@ -15,121 +15,131 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: .\apps\comments\admin.py:47 .\apps\comments\models.py:24
+#: .\admin.py:39 .\admin.py:69 .\admin.py:86
+msgid "General information"
+msgstr "Основная информация"
+
+#: .\admin.py:41 .\admin.py:71 .\admin.py:88
+msgid "Date and time information"
+msgstr "Дата и время"
+
+#: .\admin.py:54 .\models.py:24
 msgid "content"
 msgstr "текст"
 
-#: .\apps\comments\admin.py:51 .\apps\comments\models.py:116
+#: .\admin.py:58 .\models.py:116
 msgid "reactions"
 msgstr "реакции"
 
-#: .\apps\comments\models.py:16
+#: .\apps.py:9
+msgid "Comments"
+msgstr "Комментарии"
+
+#: .\models.py:16
 msgid "task"
 msgstr "задача"
 
-#: .\apps\comments\models.py:22
+#: .\models.py:22
 msgid "author"
 msgstr "автор"
 
-#: .\apps\comments\models.py:25 .\apps\comments\models.py:71
-#: .\apps\comments\models.py:111
+#: .\models.py:25 .\models.py:71 .\models.py:111
 msgid "created at"
 msgstr "создано"
 
-#: .\apps\comments\models.py:26
+#: .\models.py:26
 msgid "updated at"
 msgstr "обновлено"
 
-#: .\apps\comments\models.py:30 .\apps\comments\models.py:63
-#: .\apps\comments\models.py:102
+#: .\models.py:30 .\models.py:63 .\models.py:102
 msgid "comment"
 msgstr "комментарий"
 
-#: .\apps\comments\models.py:31
+#: .\models.py:31
 msgid "comments"
 msgstr "комментарии"
 
-#: .\apps\comments\models.py:46 .\apps\comments\serializers.py:61
+#: .\models.py:46 .\serializers.py:61
 msgid "Comment cannot be empty."
 msgstr "Комментарий не может быть пустым."
 
-#: .\apps\comments\models.py:69 .\apps\comments\models.py:108
+#: .\models.py:69 .\models.py:108
 msgid "user"
 msgstr "пользователь"
 
-#: .\apps\comments\models.py:75
+#: .\models.py:75
 msgid "mention"
 msgstr "упоминание"
 
-#: .\apps\comments\models.py:76
+#: .\models.py:76
 msgid "mentions"
 msgstr "упоминания"
 
-#: .\apps\comments\models.py:93
+#: .\models.py:93
 msgid "Like"
 msgstr "Нравится"
 
-#: .\apps\comments\models.py:94
+#: .\models.py:94
 msgid "Love"
 msgstr "Люблю"
 
-#: .\apps\comments\models.py:95
+#: .\models.py:95
 msgid "Laugh"
 msgstr "Смех"
 
-#: .\apps\comments\models.py:96
+#: .\models.py:96
 msgid "Sad"
 msgstr "Грусть"
 
-#: .\apps\comments\models.py:110
+#: .\models.py:110
 msgid "kind"
 msgstr "вид"
 
-#: .\apps\comments\models.py:115
+#: .\models.py:115
 msgid "reaction"
 msgstr "реакция"
 
-#: .\apps\comments\permissions.py:19
+#: .\permissions.py:19
 msgid "You are not a participant of this project."
 msgstr "Вы не являетесь участником этого проекта."
 
-#: .\apps\comments\permissions.py:44
+#: .\permissions.py:44
 msgid "Only the author or a project admin can change this comment."
 msgstr ""
 "Изменять этот комментарий может только автор или администратор проекта."
 
-#: .\apps\comments\serializers.py:74
+#: .\serializers.py:74
 msgid "You have no access to this task."
 msgstr "У вас нет доступа к этой задаче."
 
-#: .\apps\comments\serializers.py:87
+#: .\serializers.py:87
 msgid "Task cannot be changed."
 msgstr "Задачу нельзя изменить."
 
-#: .\apps\comments\serializers.py:102
+#: .\serializers.py:102
 msgid "Query parameter 'task' is required."
 msgstr "Параметр запроса 'task' обязателен."
 
-#: .\apps\comments\tasks.py:36
+#: .\tasks.py:36
 #, python-format
 msgid "%(author)s mentioned you"
 msgstr "%(author)s упомянул(а) вас"
 
-#: .\apps\comments\tasks.py:37
+#: .\tasks.py:37
 #, python-format
 msgid "Task «%(task)s»: %(text)s"
 msgstr "Задача «%(task)s»: %(text)s"
 
-#: .\apps\comments\tasks.py:62
+#: .\tasks.py:62
 #, python-format
 msgid "New comment on «%(task)s»"
 msgstr "Новый комментарий к задаче «%(task)s»"
 
-#: .\apps\comments\tasks.py:89
+#: .\tasks.py:89
 msgid "Daily comments digest"
 msgstr "Ежедневная сводка комментариев"
 
-#: .\apps\comments\tasks.py:91
+#: .\tasks.py:91
 #, python-format
 msgid "%(count)d new comment on your tasks in the last 24 hours."
 msgid_plural "%(count)d new comments on your tasks in the last 24 hours."

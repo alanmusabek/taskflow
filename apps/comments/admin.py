@@ -35,7 +35,14 @@ class CommentAdmin(admin.ModelAdmin):
     list_filter = ("created_at", "task__project")
     search_fields = ("content", "author__email", "task__title")
     raw_id_fields = ("task", "author")
-    readonly_fields = ("created_at", "updated_at")
+    fieldsets = (
+        (_("General information"), {"fields": ("id", "task", "author", "content")}),
+        (
+            _("Date and time information"),
+            {"fields": ("created_at", "updated_at"), "classes": ("collapse",)},
+        ),
+    )
+    readonly_fields = ("id", "created_at", "updated_at")
     list_select_related = ("task", "author")
     ordering = ("-created_at",)
     inlines = (MentionInline, ReactionInline)
@@ -58,7 +65,14 @@ class MentionAdmin(admin.ModelAdmin):
     list_display = ("id", "comment", "user", "created_at")
     list_filter = ("created_at",)
     raw_id_fields = ("comment", "user")
-    readonly_fields = ("created_at",)
+    fieldsets = (
+        (_("General information"), {"fields": ("id", "comment", "user")}),
+        (
+            _("Date and time information"),
+            {"fields": ("created_at",), "classes": ("collapse",)},
+        ),
+    )
+    readonly_fields = ("id", "created_at")
     list_select_related = ("comment", "user")
     search_fields = ("user__email", "comment__content")
 
@@ -68,6 +82,13 @@ class ReactionAdmin(admin.ModelAdmin):
     list_display = ("id", "comment", "user", "kind", "created_at")
     list_filter = ("kind", "created_at")
     raw_id_fields = ("comment", "user")
-    readonly_fields = ("created_at",)
+    fieldsets = (
+        (_("General information"), {"fields": ("id", "comment", "user", "kind")}),
+        (
+            _("Date and time information"),
+            {"fields": ("created_at",), "classes": ("collapse",)},
+        ),
+    )
+    readonly_fields = ("id", "created_at")
     list_select_related = ("comment", "user")
     search_fields = ("user__email",)

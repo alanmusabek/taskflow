@@ -3,6 +3,7 @@ from typing import Any
 from django.db import transaction
 from django.db.models import Count, QuerySet, Sum
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 
 from rest_framework.decorators import action
 from rest_framework.request import Request as DRFRequest
@@ -48,6 +49,11 @@ from apps.tasks.serializers import (
     TimeEntryUpdateSerializer,
 )
 from apps.tasks.services import EVENT_TASK_STATUS_CHANGED, publish_task_event
+
+# Names for the "not found" messages of the decorator, so they are translated too.
+TASK_ENTITY = gettext_lazy("Task")
+LABEL_ENTITY = gettext_lazy("Label")
+TIME_ENTRY_ENTITY = gettext_lazy("Time entry")
 
 
 class TaskViewSet(DRFResponseMixin, ViewSet):
@@ -95,7 +101,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
+    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name=TASK_ENTITY)
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Retrieves a specific Task instance by ID.
@@ -108,7 +114,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
             serializer_class=TaskDetailSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
+    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name=TASK_ENTITY)
     @validate_serializer_data(serializer_class=TaskUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -124,7 +130,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
             serializer_class=TaskDetailSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
+    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name=TASK_ENTITY)
     @validate_serializer_data(serializer_class=TaskUpdateSerializer)
     def partial_update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -140,7 +146,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
             serializer_class=TaskDetailSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
+    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name=TASK_ENTITY)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Deletes a specific Task instance by ID.
@@ -203,7 +209,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         url_name="status",
     )
     @throttle(rate="10/m", key=SCOPE_USER)
-    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
+    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name=TASK_ENTITY)
     @validate_serializer_data(serializer_class=TaskStatusSerializer)
     def change_status(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -226,7 +232,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         url_path="time-spent",
         url_name="time-spent",
     )
-    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
+    @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name=TASK_ENTITY)
     def get_time_spent(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Returns the time logged on a task: the total and by user.
@@ -285,7 +291,7 @@ class LabelViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name="Label")
+    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name=LABEL_ENTITY)
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Retrieves a specific Label instance by ID.
@@ -298,7 +304,7 @@ class LabelViewSet(DRFResponseMixin, ViewSet):
             serializer_class=LabelListSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name="Label")
+    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name=LABEL_ENTITY)
     @validate_serializer_data(serializer_class=LabelUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -313,7 +319,7 @@ class LabelViewSet(DRFResponseMixin, ViewSet):
             serializer_class=LabelListSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name="Label")
+    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name=LABEL_ENTITY)
     @validate_serializer_data(serializer_class=LabelUpdateSerializer)
     def partial_update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -328,7 +334,7 @@ class LabelViewSet(DRFResponseMixin, ViewSet):
             serializer_class=LabelListSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name="Label")
+    @find_queryset_object_by_query_pk(queryset=get_user_labels, entity_name=LABEL_ENTITY)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Deletes a specific Label instance by ID.
@@ -379,7 +385,7 @@ class TimeEntryViewSet(DRFResponseMixin, ViewSet):
             status_code=HTTP_201_CREATED,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name="Time entry")
+    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name=TIME_ENTRY_ENTITY)
     def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Retrieves a specific TimeEntry instance by ID.
@@ -392,7 +398,7 @@ class TimeEntryViewSet(DRFResponseMixin, ViewSet):
             serializer_class=TimeEntryDetailSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name="Time entry")
+    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name=TIME_ENTRY_ENTITY)
     @validate_serializer_data(serializer_class=TimeEntryUpdateSerializer)
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -407,7 +413,7 @@ class TimeEntryViewSet(DRFResponseMixin, ViewSet):
             serializer_class=TimeEntryDetailSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name="Time entry")
+    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name=TIME_ENTRY_ENTITY)
     @validate_serializer_data(serializer_class=TimeEntryUpdateSerializer)
     def partial_update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
@@ -422,7 +428,7 @@ class TimeEntryViewSet(DRFResponseMixin, ViewSet):
             serializer_class=TimeEntryDetailSerializer,
         )
 
-    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name="Time entry")
+    @find_queryset_object_by_query_pk(queryset=get_user_entries, entity_name=TIME_ENTRY_ENTITY)
     def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Deletes a specific TimeEntry instance by ID.

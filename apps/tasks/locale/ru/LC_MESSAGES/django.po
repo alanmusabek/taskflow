@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TaskFlow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 18:52+0500\n"
+"POT-Creation-Date: 2026-12-16 18:57+0500\n"
 "PO-Revision-Date: 2026-12-16 18:30+0500\n"
 "Last-Translator: TaskFlow team\n"
 "Language-Team: Russian\n"
@@ -175,7 +175,7 @@ msgstr "метка"
 msgid "labels"
 msgstr "метки"
 
-#: models.py:238
+#: models.py:238 viewsets.py:54
 msgid "Task"
 msgstr "Задача"
 
@@ -264,3 +264,11 @@ msgstr "Создать задачу"
 #: views.py:162
 msgid "Edit task"
 msgstr "Изменить задачу"
+
+#: viewsets.py:55
+msgid "Label"
+msgstr "Метка"
+
+#: viewsets.py:56
+msgid "Time entry"
+msgstr "Запись времени"

@@ -1,7 +1,7 @@
 # Comments app
 
 Discussion under a task: comments, @mentions and reactions.
-Everything is available through a REST API under `/api/comments/`
+Everything is available through a REST API under `/api/comments/v1/`
 (JWT or session authentication, like the rest of the project).
 
 ## Models
@@ -16,15 +16,19 @@ Everything is available through a REST API under `/api/comments/`
 
 | Method and URL | What it does |
 |---|---|
-| `POST /api/comments/` | create a comment: `{"task": 1, "content": "text"}` (20 per minute per user) |
-| `GET /api/comments/` | list; filters `?task=`, `?author=`, search `?search=`, ordering `?ordering=` |
-| `GET /api/comments/{id}/` | one comment |
-| `PATCH /api/comments/{id}/` | edit the text (author or project admin) |
-| `DELETE /api/comments/{id}/` | delete (author or project admin) |
-| `POST /api/comments/{id}/react/` | `{"kind": "like"}` sets the reaction, the same request again removes it (30 per minute per user) |
-| `GET /api/comments/{id}/reactions/` | counters per kind, e.g. `{"like": 2, "love": 0, ...}` (cached) |
-| `GET /api/comments/count/?task=1` | number of comments of a task (cached) |
-| `GET /api/comments/my-mentions/` | comments where I am @mentioned |
+| `POST /api/comments/v1/comments` | create a comment: `{"task": 1, "content": "text"}` (20 per minute per user) |
+| `GET /api/comments/v1/comments` | list; filters `?task=`, `?author=`, search `?search=` |
+| `GET /api/comments/v1/comments/{id}` | one comment |
+| `PATCH /api/comments/v1/comments/{id}` | edit the text (author or project admin) |
+| `DELETE /api/comments/v1/comments/{id}` | delete (author or project admin) |
+| `POST /api/comments/v1/comments/{id}/react` | `{"kind": "like"}` sets the reaction, the same request again removes it (30 per minute per user) |
+| `GET /api/comments/v1/comments/{id}/reactions` | counters per kind, e.g. `{"like": 2, "love": 0, ...}` (cached) |
+| `GET /api/comments/v1/comments/count?task=1` | number of comments of a task (cached) |
+| `GET /api/comments/v1/comments/my-mentions` | comments where I am @mentioned |
+
+The author and the task are objects inside a comment (not only ids).
+Live event (Redis Pub/Sub, `python manage.py listenevents`): `comment.created`.
+Postman: `docs/taskflow-comments.postman_collection.json`.
 
 `PUT` is not allowed. Too many requests get `429` with a `Retry-After` header.
 

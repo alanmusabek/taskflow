@@ -122,8 +122,8 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(hour=4, minute=0),  # 09:00 in Kazakhstan
     },
     "teams-daily-meetings-digest": {
-    "task": "apps.teams.tasks.send_daily_meetings_digest",
-    "schedule": crontab(hour=3, minute=0),
+        "task": "apps.teams.tasks.send_daily_meetings_digest",
+        "schedule": crontab(hour=3, minute=0),  # 08:00 in Kazakhstan
     },
 }
 

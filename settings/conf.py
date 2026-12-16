@@ -111,7 +111,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "comments-daily-digest": {
         "task": "apps.comments.tasks.send_daily_comment_digest",
-        "schedule": crontab(hour=8, minute=0),
+        "schedule": crontab(hour=3, minute=0),  # 08:00 in Kazakhstan
     },
     "projects-deadline-reminders": {
         "task": "apps.projects.tasks.send_deadline_reminders",

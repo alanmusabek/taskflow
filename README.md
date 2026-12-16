@@ -123,16 +123,18 @@ Translations: English (default), Russian (`ru`), Kazakh (`kk`). The language com
 Base URL: `/api/tasks/v1/`. Every endpoint needs a JWT access token:
 
 ```
-Authorization: JWT <access token>
+Authorization: Bearer <access token>
 ```
 
-Get the token from `POST /api/token/` with `{"email": "...", "password": "..."}`, and refresh it with `POST /api/token/refresh/`.
+Get the token from `POST /api/accounts/v1/auth/login` with `{"email": "...", "password": "..."}`.
+
+Postman: `docs/taskflow-tasks.postman_collection.json`. Run `python manage.py seed` first, then run the folders from top to bottom.
 
 ### Endpoints
 
 | Resource | Endpoint | Description |
 |---|---|---|
-| Tasks | `GET /tasks` | Tasks of your projects, paginated. Filters: `?project=`, `?status=`, `?priority=`, `?page=`, `?page_size=` |
+| Tasks | `GET /tasks` | Tasks of your projects, paginated. Filters: `?project=`, `?status=`, `?priority=`, `?page=`, `?page_size=`. A wrong filter gives `400` |
 | | `POST /tasks` | Create a task |
 | | `GET /tasks/<id>` | One task |
 | | `PUT`, `PATCH /tasks/<id>` | Update a task |
@@ -151,7 +153,7 @@ Get the token from `POST /api/token/` with `{"email": "...", "password": "..."}`
 - **Tasks:** any participant of the project (owner or team member) can read. Only the creator, the assignee, the project owner or a superuser can change or delete. The assignee must be a participant of the project.
 - **Labels:** participants can read and create. Only the project owner or a superuser can change or delete. A task can only use labels from its own project.
 - **Time entries:** participants can read and create. Only the author, the project owner or a superuser can change or delete.
-- Users see only objects from their own projects. Objects from other projects return `403` (or are missing from lists).
+- Users see only objects from their own projects. Objects from other projects return `404`, as if they don't exist.
 
 ### Responses and errors
 
@@ -160,7 +162,7 @@ Get the token from `POST /api/token/` with `{"email": "...", "password": "..."}`
 | `200`, `201`, `204` | OK, created, deleted |
 | `400` | Wrong data (errors per field) or the ID is not a number |
 | `401` | No token or a bad token |
-| `403` | No permission for this object |
+| `403` | You see the object but can't change it |
 | `404` | Object not found |
 | `429` | Too many requests. Wait `Retry-After` seconds |
 
@@ -169,6 +171,12 @@ Example of `429`:
 ```json
 {"detail": "Too many requests. Please try again later.", "retry_after": 41}
 ```
+
+### What the answers look like
+
+- `GET /tasks` and `GET /tasks/my`: `project`, `assignee` and `labels` are objects, not ids. `comments_count` is counted by the database (`annotate`). One page always takes 3 queries, whatever the page size.
+- `GET /tasks/<id>`: the same plus `created_by`, `description`, `created_at`, `updated_at`.
+- To create or change a task, send ids: `{"title": "...", "project": 1, "assignee": 2, "labels": [1, 5]}`.
 
 ### Pagination
 
@@ -181,7 +189,7 @@ Error messages are in English by default. Send the `Accept-Language` header (`ru
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/tasks/v1/tasks \
-     -H "Authorization: JWT <token>" \
+     -H "Authorization: Bearer <token>" \
      -H "Content-Type: application/json" \
      -H "Accept-Language: kk" \
      -d '{"title": "Test", "project": 1, "assignee": 99}'
@@ -194,7 +202,11 @@ Translation files are in `apps/tasks/locale`. After changing a `.po` file, run `
 | Task | Type | What it does |
 |---|---|---|
 | `send_task_assigned_email` | on demand | Emails the assignee when a task is created or reassigned. Retries up to 3 times if the email server fails |
-| `send_overdue_tasks_digest` |
+| `send_overdue_tasks_digest` | every day at 09:00 (Astana) | Emails every user the list of their overdue tasks |
+
+### Live events (Redis Pub/Sub)
+
+`task.created` and `task.status_changed` go to the `taskflow:events` channel. Watch them with `python manage.py listenevents`.
 
 ## Projects API - /api/ (Projects / Sanat)
 

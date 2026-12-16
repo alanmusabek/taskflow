@@ -1,122 +1,236 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
+# TaskFlow - Projects app, Kazakh translation.
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: TaskFlow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:03+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"POT-Creation-Date: 2026-12-16 13:58+0500\n"
+"PO-Revision-Date: 2026-12-16 12:00+0500\n"
+"Last-Translator: TaskFlow team\n"
+"Language-Team: Kazakh\n"
+"Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: .\apps\projects\api_views.py:38
-msgid "Delete the tasks of this project first."
-msgstr "Алдымен осы жобаның тарсырмасын орындаңыз"
+#: .\apps\projects\admin.py:43
+msgid "General information"
+msgstr "Негізгі ақпарат"
 
-#: .\apps\projects\api_views.py:95
-msgid "The report will be sent to your email."
-msgstr "Есеп шотыңызға жіберілді"
+#: .\apps\projects\admin.py:44
+msgid "Progress"
+msgstr "Барысы"
 
-#: .\apps\projects\api_views.py:109
+#: .\apps\projects\admin.py:45
+msgid "Date and time information"
+msgstr "Күні мен уақыты"
+
+#: .\apps\projects\admin.py:52
+msgid "tasks"
+msgstr "тапсырмалар"
+
+#: .\apps\projects\admin.py:56
+msgid "Mark selected projects as active"
+msgstr "Таңдалған жобаларды белсенді деп белгілеу"
+
+#: .\apps\projects\admin.py:59 .\apps\projects\admin.py:64
+#, python-format
+msgid "%(count)d project(s) updated."
+msgstr "%(count)d жоба жаңартылды."
+
+#: .\apps\projects\admin.py:61
+msgid "Mark selected projects as completed"
+msgstr "Таңдалған жобаларды аяқталды деп белгілеу"
+
+#: .\apps\projects\admin.py:77
+msgid "Mark selected milestones as completed"
+msgstr "Таңдалған кезеңдерді орындалды деп белгілеу"
+
+#: .\apps\projects\admin.py:80
+#, python-format
+msgid "%(count)d milestone(s) updated."
+msgstr "%(count)d кезең жаңартылды."
+
+#: .\apps\projects\api_views.py:86 .\apps\projects\permissions.py:39
 msgid "Only the project owner can do this."
 msgstr "Мұны тек жоба иесі жасай алады"
 
-#: .\apps\projects\models.py:10
+#: .\apps\projects\api_views.py:162
+msgid "Delete the tasks of this project first."
+msgstr "Алдымен осы жобаның тарсырмасын орындаңыз"
+
+#: .\apps\projects\api_views.py:238
+msgid "The report will be sent to your email."
+msgstr "Есеп шотыңызға жіберілді"
+
+#: .\apps\projects\apps.py:8
+msgid "Projects"
+msgstr "Жобалар"
+
+#: .\apps\projects\models.py:17
 msgid "Planning"
 msgstr "Жоспарлау"
 
-#: .\apps\projects\models.py:11
+#: .\apps\projects\models.py:18
 msgid "Active"
 msgstr "Белсенді"
 
-#: .\apps\projects\models.py:12
+#: .\apps\projects\models.py:19
 msgid "Completed"
 msgstr "Аяқталған"
 
-#: .\apps\projects\models.py:13
+#: .\apps\projects\models.py:20
 msgid "Cancelled"
 msgstr "Тоқтатылған"
 
-#: .\apps\projects\models.py:15
+#: .\apps\projects\models.py:22
 msgid "name"
 msgstr "атауы"
 
-#: .\apps\projects\models.py:16
+#: .\apps\projects\models.py:23
 msgid "description"
 msgstr "сипаттамасы"
 
-#: .\apps\projects\models.py:25
+#: .\apps\projects\models.py:28
+msgid "owner"
+msgstr "иесі"
+
+#: .\apps\projects\models.py:31
 msgid "status"
 msgstr "күйі"
 
-#: .\apps\projects\models.py:31
+#: .\apps\projects\models.py:37
 msgid "deadline"
 msgstr "мерзімі"
 
-#: .\apps\projects\models.py:49 .\apps\projects\serializers.py:29
+#: .\apps\projects\models.py:40
+msgid "Cannot be earlier than the creation date."
+msgstr "Құрылған күннен ерте болмауы керек."
+
+#: .\apps\projects\models.py:42 .\apps\projects\models.py:87
+#: .\apps\projects\models.py:117
+msgid "created at"
+msgstr "құрылған уақыты"
+
+#: .\apps\projects\models.py:43
+msgid "updated at"
+msgstr "жаңартылған уақыты"
+
+#: .\apps\projects\models.py:47 .\apps\projects\models.py:82
+#: .\apps\projects\models.py:113
+msgid "project"
+msgstr "жоба"
+
+#: .\apps\projects\models.py:48
+msgid "projects"
+msgstr "жобалар"
+
+#: .\apps\projects\models.py:62 .\apps\projects\serializers.py:88
 msgid "Deadline cannot be earlier than creation date."
 msgstr "Мерзім құрылған күннен ерте болмауы керек"
 
-#: .\apps\projects\permissions.py:9
-msgid "Project members can only read this project."
-msgstr "Жоба мүшелері бұл жобаны оқи алады"
+#: .\apps\projects\models.py:84 .\apps\projects\models.py:115
+msgid "title"
+msgstr "тақырыбы"
 
-#: .\apps\projects\permissions.py:22
+#: .\apps\projects\models.py:85
+msgid "due date"
+msgstr "мерзімі"
+
+#: .\apps\projects\models.py:86
+msgid "completed"
+msgstr "орындалды"
+
+#: .\apps\projects\models.py:91
+msgid "milestone"
+msgstr "кезең"
+
+#: .\apps\projects\models.py:92
+msgid "milestones"
+msgstr "кезеңдер"
+
+#: .\apps\projects\models.py:116
+msgid "URL"
+msgstr "Сілтеме"
+
+#: .\apps\projects\models.py:121
+msgid "project link"
+msgstr "жоба сілтемесі"
+
+#: .\apps\projects\models.py:122
+msgid "project links"
+msgstr "жоба сілтемелері"
+
+#: .\apps\projects\permissions.py:23
 msgid "Only the project owner can change this project."
 msgstr "Бұл жобаны тек жоба иесі өзгерте алады"
 
-#: .\apps\projects\serializers.py:60
+#: .\apps\projects\serializers.py:119
 #, python-format
 msgid "Cannot change status from %(old)s to %(new)s."
 msgstr "Күйді %(old)s-тан %(new)s-ға өзгерту мүмкін емес"
 
-#: .\apps\projects\serializers.py:71
+#: .\apps\projects\serializers.py:133
 msgid "This user is already the owner."
 msgstr "Бұл пайдаланушы онсызда иесі"
 
-#: .\apps\projects\serializers.py:73
+#: .\apps\projects\serializers.py:135
 msgid "The new owner must be a project member."
 msgstr "Жоба иесі жоба мүшесі болу керек"
 
-#: .\apps\projects\tasks.py:38
+#: .\apps\projects\serializers.py:201
+msgid "This project already has this link."
+msgstr "Жобада бұл сілтеме бар."
+
+#: .\apps\projects\tasks.py:31
+#, python-format
+msgid "Deadline is near: %(name)s"
+msgstr "Мерзім жақын: %(name)s"
+
+#: .\apps\projects\tasks.py:32
+#, python-format
+msgid "Project \"%(name)s\" ends on %(date)s."
+msgstr "«%(name)s» жобасы %(date)s аяқталады."
+
+#: .\apps\projects\tasks.py:49
 #, python-format
 msgid "Status changed: %(name)s"
 msgstr "Күй өзгертілді: %(name)s"
 
-#: .\apps\projects\tasks.py:39
+#: .\apps\projects\tasks.py:50
 #, python-format
 msgid "Project \"%(name)s\" is now %(status)s."
 msgstr "%(name)s жобасының күйі енді %(status)s "
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Task"
 msgstr "Тапсырма"
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Status"
 msgstr "Күйі"
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Priority"
 msgstr "Басымдылық"
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Due date"
 msgstr "Мерзімі"
 
-#: .\apps\projects\tasks.py:57
+#: .\apps\projects\tasks.py:70
 #, python-format
 msgid "Report: %(name)s"
 msgstr "Есеп: %(name)s"
 
-#: .\apps\projects\tasks.py:58
+#: .\apps\projects\tasks.py:71
 msgid "The project report is attached."
 msgstr "Жоба есебі тіркелген"
+
+#: .\apps\projects\views.py:52
+msgid "Create project"
+msgstr "Жоба құру"
+
+#: .\apps\projects\views.py:68
+msgid "Edit project"
+msgstr "Жобаны өзгерту"

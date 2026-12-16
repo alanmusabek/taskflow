@@ -1,10 +1,13 @@
-from rest_framework.routers import SimpleRouter
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-from .api_views import MilestoneViewSet, ProjectLinkViewSet, ProjectViewset
+from .api_views import MilestoneViewSet, ProjectLinkViewSet, ProjectViewSet
 
-router = SimpleRouter()
-router.register("projects", ProjectViewset, basename="project")
-router.register("milestones", MilestoneViewSet, basename="milestone")
-router.register("project-links", ProjectLinkViewSet, basename="project-link")
+router = DefaultRouter(trailing_slash=False)
+router.register(prefix="projects", viewset=ProjectViewSet, basename="project")
+router.register(prefix="milestones", viewset=MilestoneViewSet, basename="milestone")
+router.register(prefix="project-links", viewset=ProjectLinkViewSet, basename="project-link")
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("v1/", include(router.urls)),
+]

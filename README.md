@@ -208,22 +208,25 @@ Translation files are in `apps/tasks/locale`. After changing a `.po` file, run `
 
 `task.created` and `task.status_changed` go to the `taskflow:events` channel. Watch them with `python manage.py listenevents`.
 
-## Projects API - /api/ (Projects / Sanat)
+## Projects API - /api/projects/v1/ (Projects / Sanat)
 
-Models: `Project`, `Milestone`, `ProjectLink`
-Owner can change a project. Team members can only read it.
+Models: `Project`, `Milestone`, `ProjectLink`.
+The owner can change a project. Team members can only read it. Others get 404.
+Lists return the owner as an object and `tasks_count` / `members_count` from `annotate()` (no N+1).
 
 | Method | URL | Description | Rate limit |
 |---|---|---|---|
-| CRUD | projects/ | Filter by status, search by name, order by deadline | 10/m (create) |
-| GET | projects/{id}/stats/ | Task and milestone numbers (Redis cache, 5 min) | 30/m |
-| GET | projects/{id}/report/ | Stats, overdue tasks, open milestones | 10/m |
-| GET | projects/{id}/members/ | Owner and team members | - |
-| POST | projects/{id}/change-status/ | `{status}`, emails all members | - |
-| POST | projects/{id}/transfer-ownership/ | `{user}`, new owner must be a member | - |
-| POST | projects/{id}/email-report/ | Sends a CSV report to your email | 5/m |
-| CRUD | milestones/ | Filter by project, is_completed | - |
-| CRUD | project-links/ | Filter by project, one URL per project | - |
+| GET | projects | `?status=`, `?search=`, `?ordering=-deadline`, `?page=` | - |
+| POST | projects | Create, I am the owner | 10/m |
+| GET / PATCH / DELETE | projects/{id} | Detail with milestones and links / update / delete | - |
+| GET | projects/{id}/stats | Task and milestone numbers (Redis cache, 5 min) | 30/m |
+| GET | projects/{id}/report | Stats, overdue tasks, open milestones | 10/m |
+| GET | projects/{id}/members | Owner and team members | - |
+| POST | projects/{id}/change-status | `{status}`, emails all members | - |
+| POST | projects/{id}/transfer-ownership | `{user}`, new owner must be a member | - |
+| POST | projects/{id}/email-report | Sends a CSV report to your email (Celery) | 5/m |
+| CRUD | milestones | `?project=`, `?is_completed=` | - |
+| CRUD | project-links | `?project=`, one URL once per project | - |
 
 Status flow: Planning -> Active -> Completed. Planning or Active -> Cancelled.
 Cancelled -> Planning.
@@ -231,9 +234,15 @@ Cancelled -> Planning.
 Celery: `send_deadline_reminders` (daily 09:00 Almaty time),
 `notify_status_changed`, `email_project_report` (on demand).
 
+Live events: `project.created`, `project.status_changed`.
+
 Translations: English, Russian, Kazakh (`apps/projects/locale`).
 
+
+Postman: `docs/taskflow-projects.postman_collection.json`.
+
 Tests: `python manage.py test apps.projects --settings=settings.env.test`
+
 
 ## Teams API - /api/teams/v1/ (Teams / Yerdaulet)
 Models: `Team`, `Membership` (role: member / lead), `TeamMeeting`.
@@ -254,3 +263,4 @@ Live events: `team.created`, `team.member_added`, `team.meeting_created`.
 Translations: English, Russian, Kazakh (`apps/teams/locale`).
 Postman: `docs/taskflow-teams.postman_collection.json`.
 Tests: `python manage.py test apps.teams --settings=settings.env.test`
+

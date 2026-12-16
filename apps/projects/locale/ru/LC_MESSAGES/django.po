@@ -1,17 +1,13 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
+# TaskFlow - Projects app, Russian translation.
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: TaskFlow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:03+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"POT-Creation-Date: 2026-12-16 13:58+0500\n"
+"PO-Revision-Date: 2026-12-16 12:00+0500\n"
+"Last-Translator: TaskFlow team\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,106 +15,224 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: .\apps\projects\api_views.py:38
-msgid "Delete the tasks of this project first."
-msgstr "Сначала удалите задачи этого проекта"
+#: .\apps\projects\admin.py:43
+msgid "General information"
+msgstr "Основная информация"
 
-#: .\apps\projects\api_views.py:95
-msgid "The report will be sent to your email."
-msgstr "Отчет будет отправлен на вашу почту"
+#: .\apps\projects\admin.py:44
+msgid "Progress"
+msgstr "Прогресс"
 
-#: .\apps\projects\api_views.py:109
+#: .\apps\projects\admin.py:45
+msgid "Date and time information"
+msgstr "Дата и время"
+
+#: .\apps\projects\admin.py:52
+msgid "tasks"
+msgstr "задачи"
+
+#: .\apps\projects\admin.py:56
+msgid "Mark selected projects as active"
+msgstr "Отметить выбранные проекты активными"
+
+#: .\apps\projects\admin.py:59 .\apps\projects\admin.py:64
+#, python-format
+msgid "%(count)d project(s) updated."
+msgstr "Обновлено проектов: %(count)d."
+
+#: .\apps\projects\admin.py:61
+msgid "Mark selected projects as completed"
+msgstr "Отметить выбранные проекты завершёнными"
+
+#: .\apps\projects\admin.py:77
+msgid "Mark selected milestones as completed"
+msgstr "Отметить выбранные этапы выполненными"
+
+#: .\apps\projects\admin.py:80
+#, python-format
+msgid "%(count)d milestone(s) updated."
+msgstr "Обновлено этапов: %(count)d."
+
+#: .\apps\projects\api_views.py:86 .\apps\projects\permissions.py:39
 msgid "Only the project owner can do this."
 msgstr "Только владенец проекта может это сделать"
 
-#: .\apps\projects\models.py:10
+#: .\apps\projects\api_views.py:162
+msgid "Delete the tasks of this project first."
+msgstr "Сначала удалите задачи этого проекта"
+
+#: .\apps\projects\api_views.py:238
+msgid "The report will be sent to your email."
+msgstr "Отчет будет отправлен на вашу почту"
+
+#: .\apps\projects\apps.py:8
+msgid "Projects"
+msgstr "Проекты"
+
+#: .\apps\projects\models.py:17
 msgid "Planning"
 msgstr "Планирование"
 
-#: .\apps\projects\models.py:11
+#: .\apps\projects\models.py:18
 msgid "Active"
 msgstr "Активный"
 
-#: .\apps\projects\models.py:12
+#: .\apps\projects\models.py:19
 msgid "Completed"
 msgstr "Завершен"
 
-#: .\apps\projects\models.py:13
+#: .\apps\projects\models.py:20
 msgid "Cancelled"
 msgstr "Отменен"
 
-#: .\apps\projects\models.py:15
+#: .\apps\projects\models.py:22
 msgid "name"
 msgstr "название"
 
-#: .\apps\projects\models.py:16
+#: .\apps\projects\models.py:23
 msgid "description"
 msgstr "описание"
 
-#: .\apps\projects\models.py:25
+#: .\apps\projects\models.py:28
+msgid "owner"
+msgstr "владелец"
+
+#: .\apps\projects\models.py:31
 msgid "status"
 msgstr "статус"
 
-#: .\apps\projects\models.py:31
+#: .\apps\projects\models.py:37
 msgid "deadline"
 msgstr "дедлайн"
 
-#: .\apps\projects\models.py:49 .\apps\projects\serializers.py:29
+#: .\apps\projects\models.py:40
+msgid "Cannot be earlier than the creation date."
+msgstr "Не может быть раньше даты создания."
+
+#: .\apps\projects\models.py:42 .\apps\projects\models.py:87
+#: .\apps\projects\models.py:117
+msgid "created at"
+msgstr "создано"
+
+#: .\apps\projects\models.py:43
+msgid "updated at"
+msgstr "обновлено"
+
+#: .\apps\projects\models.py:47 .\apps\projects\models.py:82
+#: .\apps\projects\models.py:113
+msgid "project"
+msgstr "проект"
+
+#: .\apps\projects\models.py:48
+msgid "projects"
+msgstr "проекты"
+
+#: .\apps\projects\models.py:62 .\apps\projects\serializers.py:88
 msgid "Deadline cannot be earlier than creation date."
 msgstr "дедлайн не может быть раньше даты создания"
 
-#: .\apps\projects\permissions.py:9
-msgid "Project members can only read this project."
-msgstr "Участники проекта могут только читат этот проект"
+#: .\apps\projects\models.py:84 .\apps\projects\models.py:115
+msgid "title"
+msgstr "заголовок"
 
-#: .\apps\projects\permissions.py:22
+#: .\apps\projects\models.py:85
+msgid "due date"
+msgstr "срок"
+
+#: .\apps\projects\models.py:86
+msgid "completed"
+msgstr "выполнен"
+
+#: .\apps\projects\models.py:91
+msgid "milestone"
+msgstr "этап"
+
+#: .\apps\projects\models.py:92
+msgid "milestones"
+msgstr "этапы"
+
+#: .\apps\projects\models.py:116
+msgid "URL"
+msgstr "Ссылка"
+
+#: .\apps\projects\models.py:121
+msgid "project link"
+msgstr "ссылка проекта"
+
+#: .\apps\projects\models.py:122
+msgid "project links"
+msgstr "ссылки проекта"
+
+#: .\apps\projects\permissions.py:23
 msgid "Only the project owner can change this project."
 msgstr "Только владенец проекта может изменить этот проект"
 
-#: .\apps\projects\serializers.py:60
+#: .\apps\projects\serializers.py:119
 #, python-format
 msgid "Cannot change status from %(old)s to %(new)s."
 msgstr "Нельзя именить статус с %(old)s на %(new)s"
 
-#: .\apps\projects\serializers.py:71
+#: .\apps\projects\serializers.py:133
 msgid "This user is already the owner."
 msgstr "Этот пользовател уже владенец"
 
-#: .\apps\projects\serializers.py:73
+#: .\apps\projects\serializers.py:135
 msgid "The new owner must be a project member."
 msgstr "Новый владенец должен быть участником проекта"
 
-#: .\apps\projects\tasks.py:38
+#: .\apps\projects\serializers.py:201
+msgid "This project already has this link."
+msgstr "В проекте уже есть эта ссылка."
+
+#: .\apps\projects\tasks.py:31
+#, python-format
+msgid "Deadline is near: %(name)s"
+msgstr "Скоро дедлайн: %(name)s"
+
+#: .\apps\projects\tasks.py:32
+#, python-format
+msgid "Project \"%(name)s\" ends on %(date)s."
+msgstr "Проект «%(name)s» заканчивается %(date)s."
+
+#: .\apps\projects\tasks.py:49
 #, python-format
 msgid "Status changed: %(name)s"
 msgstr "статус изменен: %(name)s"
 
-#: .\apps\projects\tasks.py:39
+#: .\apps\projects\tasks.py:50
 #, python-format
 msgid "Project \"%(name)s\" is now %(status)s."
 msgstr "Проект %(name)s теперь в статусе %(status)s."
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Task"
 msgstr "Задача"
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Status"
 msgstr "статус"
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Priority"
 msgstr "Приоритет"
 
-#: .\apps\projects\tasks.py:52
+#: .\apps\projects\tasks.py:65
 msgid "Due date"
 msgstr "Срок"
 
-#: .\apps\projects\tasks.py:57
+#: .\apps\projects\tasks.py:70
 #, python-format
 msgid "Report: %(name)s"
 msgstr "Отчет: %(name)s"
 
-#: .\apps\projects\tasks.py:58
+#: .\apps\projects\tasks.py:71
 msgid "The project report is attached."
-msgstr ""
+msgstr "Отчёт по проекту во вложении."
+
+#: .\apps\projects\views.py:52
+msgid "Create project"
+msgstr "Создать проект"
+
+#: .\apps\projects\views.py:68
+msgid "Edit project"
+msgstr "Изменить проект"

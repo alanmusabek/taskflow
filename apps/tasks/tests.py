@@ -292,6 +292,12 @@ class TaskApiTests(BaseCase):
         r = self.api.get(f"{TASKS_URL}?project=12345")
         self.assertEqual(r.data["count"], 0)
 
+    def test_without_token_is_401(self):
+        anonymous_api = APIClient()
+        self.assertEqual(anonymous_api.get(TASKS_URL).status_code, 401)
+        self.assertEqual(anonymous_api.get(LABELS_URL).status_code, 401)
+        self.assertEqual(anonymous_api.get(TIME_ENTRIES_URL).status_code, 401)
+
     def test_task_of_another_project_is_404(self):
         outsider_api = APIClient()
         outsider_api.force_authenticate(self.outsider)

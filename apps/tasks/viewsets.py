@@ -5,7 +5,6 @@ from django.db.models import Count, QuerySet, Sum
 from django.utils import timezone
 
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request as DRFRequest
 from rest_framework.response import Response as DRFResponse
 from rest_framework.status import (
@@ -22,6 +21,7 @@ from apps.abstracts.decorators import (
 )
 from apps.abstracts.mixins import DRFResponseMixin
 from apps.abstracts.paginators import CustomCursorPagination, CustomPageNumberPagination
+from apps.common.ratelimit import SCOPE_USER
 from apps.tasks.access import projects_for_user
 from apps.tasks.caches import TaskStatsCacheAccessor
 from apps.tasks.models import Label, Task, TaskStatus, TimeEntry
@@ -56,7 +56,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
     """
 
     queryset = Task.objects.select_related("project", "assignee", "created_by").prefetch_related("labels")
-    permission_classes = (IsAuthenticated, CanManageTask)
+    permission_classes = (CanManageTask,)
 
     def get_user_tasks(self, request: DRFRequest) -> QuerySet[Task]:
         """Tasks of the user's projects. A task of another project gives 404, not 403."""
@@ -175,7 +175,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         url_path="stats",
         url_name="stats",
     )
-    @throttle(rate="30/m")
+    @throttle(rate="30/m", key=SCOPE_USER)
     def get_stats(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         """
         Returns the number of tasks by status and the number of overdue ones.
@@ -202,7 +202,7 @@ class TaskViewSet(DRFResponseMixin, ViewSet):
         url_path="status",
         url_name="status",
     )
-    @throttle(rate="10/m")
+    @throttle(rate="10/m", key=SCOPE_USER)
     @find_queryset_object_by_query_pk(queryset=get_user_tasks, entity_name="Task")
     @validate_serializer_data(serializer_class=TaskStatusSerializer)
     def change_status(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -251,7 +251,7 @@ class LabelViewSet(DRFResponseMixin, ViewSet):
     """
 
     queryset = Label.objects.select_related("project")
-    permission_classes = (IsAuthenticated, IsProjectOwnerOrReadOnly)
+    permission_classes = (IsProjectOwnerOrReadOnly,)
 
     def get_user_labels(self, request: DRFRequest) -> QuerySet[Label]:
         """Labels of the user's projects. A label of another project gives 404, not 403."""
@@ -345,7 +345,7 @@ class TimeEntryViewSet(DRFResponseMixin, ViewSet):
     """
 
     queryset = TimeEntry.objects.select_related("task__project")
-    permission_classes = (IsAuthenticated, IsTimeEntryAuthor)
+    permission_classes = (IsTimeEntryAuthor,)
 
     def get_user_entries(self, request: DRFRequest) -> QuerySet[TimeEntry]:
         """Time entries of the user's projects. Another project's entry gives 404, not 403."""

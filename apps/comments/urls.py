@@ -1,10 +1,13 @@
-from rest_framework.routers import SimpleRouter
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
 from .views import CommentViewSet
 
 app_name = "comments"
 
-router = SimpleRouter()
-router.register("", CommentViewSet, basename="comment")
+router = DefaultRouter(trailing_slash=False)
+router.register(prefix="comments", viewset=CommentViewSet, basename="comment")
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("v1/", include(router.urls)),
+]

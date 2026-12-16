@@ -1,15 +1,21 @@
 """Business logic of comments: mentions, reactions and the Redis cache."""
 
 import re
+from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count
 
+from apps.common.pubsub import publish_event
+
 from .models import Comment, Mention, Reaction
 
 CACHE_TIMEOUT = 5 * 60  # 5 minutes
+
+# Name of the Pub/Sub event of this app (python manage.py listenevents).
+EVENT_COMMENT_CREATED = "comment.created"
 
 # "@name@example.com": users log in with e-mail, so a mention is an e-mail.
 MENTION_RE = re.compile(r"@([\w.+-]+@[\w-]+(?:\.[\w-]+)+)")
@@ -39,11 +45,11 @@ def sync_mentions(comment: Comment) -> list[int]:
 
 # --- cache: number of comments of a task -----------------------------------
 
-def task_count_key(task_id) -> str:
+def task_count_key(task_id: int) -> str:
     return f"comments:task:{task_id}:count"
 
 
-def get_task_comment_count(task_id) -> int:
+def get_task_comment_count(task_id: int) -> int:
     count = cache.get(task_count_key(task_id))
     if count is None:
         count = Comment.objects.filter(task_id=task_id).count()
@@ -51,17 +57,17 @@ def get_task_comment_count(task_id) -> int:
     return count
 
 
-def invalidate_task_comment_count(task_id) -> None:
+def invalidate_task_comment_count(task_id: int) -> None:
     cache.delete(task_count_key(task_id))
 
 
 # --- cache: reactions of a comment -----------------------------------------
 
-def reactions_key(comment_id) -> str:
+def reactions_key(comment_id: int) -> str:
     return f"comments:comment:{comment_id}:reactions"
 
 
-def get_reaction_summary(comment_id) -> dict[str, int]:
+def get_reaction_summary(comment_id: int) -> dict[str, int]:
     """{"like": 2, "love": 0, ...} for every kind of reaction."""
     summary = cache.get(reactions_key(comment_id))
     if summary is None:
@@ -77,13 +83,13 @@ def get_reaction_summary(comment_id) -> dict[str, int]:
     return summary
 
 
-def invalidate_reaction_summary(comment_id) -> None:
+def invalidate_reaction_summary(comment_id: int) -> None:
     cache.delete(reactions_key(comment_id))
 
 
 # --- reactions --------------------------------------------------------------
 
-def toggle_reaction(comment: Comment, user, kind: str) -> bool:
+def toggle_reaction(comment: Comment, user: Any, kind: str) -> bool:
     """Add the reaction, or remove it if it already exists.
 
     Returns True when the reaction is now set, False when it was removed.
@@ -95,3 +101,18 @@ def toggle_reaction(comment: Comment, user, kind: str) -> bool:
         if not created:
             reaction.delete()
     return created
+
+
+# --- live events ------------------------------------------------------------
+
+def publish_comment_event(event: str, comment: Comment, mentioned_ids: list[int]) -> None:
+    """Send a live event about the comment to Redis Pub/Sub."""
+    publish_event(
+        event,
+        {
+            "comment_id": comment.pk,
+            "task_id": comment.task_id,
+            "author_id": comment.author_id,
+            "mentioned_user_ids": mentioned_ids,
+        },
+    )

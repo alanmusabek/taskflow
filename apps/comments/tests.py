@@ -26,11 +26,11 @@ from .tasks import (
 
 User = get_user_model()
 
-LIST_URL = "/api/comments/"
+LIST_URL = "/api/comments/v1/comments"
 
 
-def detail_url(pk) -> str:
-    return f"/api/comments/{pk}/"
+def detail_url(pk: int) -> str:
+    return f"/api/comments/v1/comments/{pk}"
 
 
 def make_user(email):
@@ -142,7 +142,23 @@ class CommentCrudApiTests(CommentFixtureMixin, APITestCase):
                 LIST_URL,
                 {"task": self.task.pk, "content": "x", "author": self.owner.pk},
             )
-        self.assertEqual(response.data["author"], self.member.pk)
+        self.assertEqual(response.data["author"]["id"], self.member.pk)
+
+    def test_create_publishes_event(self):
+        self.client.force_authenticate(self.member)
+        with mock.patch("apps.comments.views.notify_task_assignee.delay"), \
+                mock.patch("apps.comments.views.publish_comment_event") as publish, \
+                self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(LIST_URL, {"task": self.task.pk, "content": "Hi"})
+        self.assertEqual(response.status_code, 201)
+        publish.assert_called_once()
+        self.assertEqual(publish.call_args.args[0], "comment.created")
+
+    def test_detail_has_nested_author_and_task(self):
+        self.client.force_authenticate(self.member)
+        data = self.client.get(detail_url(self.comment.pk)).data
+        self.assertEqual(data["author"]["email"], "author@test.com")
+        self.assertEqual(data["task"]["title"], "Task")
 
     def test_outsider_cannot_create_comment(self):
         self.client.force_authenticate(self.outsider)
@@ -254,19 +270,19 @@ class MentionTests(CommentFixtureMixin, APITestCase):
     def test_my_mentions_endpoint(self):
         Mention.objects.create(comment=self.comment, user=self.member)
         self.client.force_authenticate(self.member)
-        response = self.client.get(LIST_URL + "my-mentions/")
+        response = self.client.get(LIST_URL + "/my-mentions")
         self.assertEqual(response.status_code, 200)
         self.assertEqual([c["id"] for c in response.data["results"]], [self.comment.pk])
 
         self.client.force_authenticate(self.owner)
-        response = self.client.get(LIST_URL + "my-mentions/")
+        response = self.client.get(LIST_URL + "/my-mentions")
         self.assertEqual(response.data["count"], 0)
 
 
 class ReactionTests(CommentFixtureMixin, APITestCase):
     def react(self, kind="like", comment=None):
         comment = comment or self.comment
-        return self.client.post(detail_url(comment.pk) + "react/", {"kind": kind})
+        return self.client.post(detail_url(comment.pk) + "/react", {"kind": kind})
 
     def test_react_toggles(self):
         self.client.force_authenticate(self.member)
@@ -299,7 +315,7 @@ class ReactionTests(CommentFixtureMixin, APITestCase):
         Reaction.objects.create(comment=self.comment, user=self.member, kind="like")
         Reaction.objects.create(comment=self.comment, user=self.owner, kind="like")
         self.client.force_authenticate(self.author)
-        response = self.client.get(detail_url(self.comment.pk) + "reactions/")
+        response = self.client.get(detail_url(self.comment.pk) + "/reactions")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["like"], 2)
         self.assertEqual(response.data["sad"], 0)
@@ -313,16 +329,16 @@ class ReactionTests(CommentFixtureMixin, APITestCase):
 class CacheTests(CommentFixtureMixin, APITestCase):
     def test_count_endpoint(self):
         self.client.force_authenticate(self.member)
-        response = self.client.get(LIST_URL + "count/", {"task": self.task.pk})
+        response = self.client.get(LIST_URL + "/count", {"task": self.task.pk})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data, {"task": self.task.pk, "count": 1})
 
     def test_count_requires_task_and_access(self):
         self.client.force_authenticate(self.member)
-        self.assertEqual(self.client.get(LIST_URL + "count/").status_code, 400)
+        self.assertEqual(self.client.get(LIST_URL + "/count").status_code, 400)
 
         self.client.force_authenticate(self.outsider)
-        response = self.client.get(LIST_URL + "count/", {"task": self.task.pk})
+        response = self.client.get(LIST_URL + "/count", {"task": self.task.pk})
         self.assertEqual(response.status_code, 403)
 
     def test_count_cache_is_reset_by_signals(self):

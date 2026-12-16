@@ -1,5 +1,8 @@
+from typing import Any, Optional
+
 from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import SAFE_METHODS, BasePermission
+from rest_framework.request import Request as DRFRequest
 
 from apps.tasks.models import Task
 
@@ -15,7 +18,7 @@ class IsTaskParticipant(BasePermission):
 
     message = _("You are not a participant of this project.")
 
-    def has_permission(self, request, view) -> bool:
+    def has_permission(self, request: DRFRequest, view: Any) -> bool:
         if not (request.user and request.user.is_authenticated):
             return False
 
@@ -28,7 +31,7 @@ class IsTaskParticipant(BasePermission):
 
         return True
 
-    def has_object_permission(self, request, view, obj) -> bool:
+    def has_object_permission(self, request: DRFRequest, view: Any, obj: Any) -> bool:
         return can_access_task(request.user, obj.task)
 
 
@@ -40,7 +43,7 @@ class IsAuthorOrProjectAdmin(BasePermission):
 
     message = _("Only the author or a project admin can change this comment.")
 
-    def has_object_permission(self, request, view, obj) -> bool:
+    def has_object_permission(self, request: DRFRequest, view: Any, obj: Any) -> bool:
         if request.method in SAFE_METHODS:
             return True
         if view.action not in ("update", "partial_update", "destroy"):
@@ -48,7 +51,7 @@ class IsAuthorOrProjectAdmin(BasePermission):
         return can_modify_comment(request.user, obj)
 
 
-def _as_int(value):
+def _as_int(value: Any) -> Optional[int]:
     try:
         return int(value)
     except (TypeError, ValueError):

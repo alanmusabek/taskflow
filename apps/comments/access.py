@@ -6,14 +6,17 @@ Editing and deleting is limited to the comment author or an administrator
 (superuser, staff or the project owner).
 """
 
-from django.db.models import Q
+from typing import Any
 
+from django.db.models import Q, QuerySet
+
+from apps.tasks.models import Task
 from apps.teams.models import Membership
 
 from .models import Comment
 
 
-def can_access_task(user, task) -> bool:
+def can_access_task(user: Any, task: Task) -> bool:
     """Can the user read and write comments on this task?"""
     if not user.is_authenticated:
         return False
@@ -30,7 +33,7 @@ def can_access_task(user, task) -> bool:
     ).exists()
 
 
-def is_comment_admin(user, task) -> bool:
+def is_comment_admin(user: Any, task: Task) -> bool:
     """Administrators may edit and delete other people's comments."""
     if not user.is_authenticated:
         return False
@@ -42,7 +45,7 @@ def is_comment_admin(user, task) -> bool:
     )
 
 
-def can_modify_comment(user, comment: Comment) -> bool:
+def can_modify_comment(user: Any, comment: Comment) -> bool:
     """Can the user edit or delete this comment?"""
     if not user.is_authenticated:
         return False
@@ -53,7 +56,7 @@ def can_modify_comment(user, comment: Comment) -> bool:
     return is_comment_admin(user, comment.task)
 
 
-def comments_visible_to(user):
+def comments_visible_to(user: Any) -> QuerySet[Comment]:
     """Queryset of comments the user is allowed to see."""
     if not user.is_authenticated:
         return Comment.objects.none()

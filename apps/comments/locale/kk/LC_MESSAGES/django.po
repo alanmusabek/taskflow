@@ -1,54 +1,133 @@
-#
+# TaskFlow - Comments app, Kazakh translation.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaskFlow comments\n"
+"Project-Id-Version: TaskFlow 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 13:58+0500\n"
+"PO-Revision-Date: 2026-12-16 12:00+0500\n"
+"Last-Translator: TaskFlow team\n"
+"Language-Team: Kazakh\n"
 "Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: apps/comments/serializers.py
-msgid "Task cannot be changed."
-msgstr "Тапсырманы өзгертуге болмайды."
+#: .\apps\comments\admin.py:47 .\apps\comments\models.py:24
+msgid "content"
+msgstr "мәтін"
 
-#: apps/comments/serializers.py
-msgid "You have no access to this task."
-msgstr "Сізде бұл тапсырмаға қол жеткізу құқығы жоқ."
+#: .\apps\comments\admin.py:51 .\apps\comments\models.py:116
+msgid "reactions"
+msgstr "реакциялар"
 
-#: apps/comments/serializers.py
+#: .\apps\comments\models.py:16
+msgid "task"
+msgstr "тапсырма"
+
+#: .\apps\comments\models.py:22
+msgid "author"
+msgstr "автор"
+
+#: .\apps\comments\models.py:25 .\apps\comments\models.py:71
+#: .\apps\comments\models.py:111
+msgid "created at"
+msgstr "құрылған уақыты"
+
+#: .\apps\comments\models.py:26
+msgid "updated at"
+msgstr "жаңартылған уақыты"
+
+#: .\apps\comments\models.py:30 .\apps\comments\models.py:63
+#: .\apps\comments\models.py:102
+msgid "comment"
+msgstr "пікір"
+
+#: .\apps\comments\models.py:31
+msgid "comments"
+msgstr "пікірлер"
+
+#: .\apps\comments\models.py:46 .\apps\comments\serializers.py:61
 msgid "Comment cannot be empty."
 msgstr "Пікір бос болмауы керек."
 
-#: apps/comments/permissions.py
+#: .\apps\comments\models.py:69 .\apps\comments\models.py:108
+msgid "user"
+msgstr "пайдаланушы"
+
+#: .\apps\comments\models.py:75
+msgid "mention"
+msgstr "атап өту"
+
+#: .\apps\comments\models.py:76
+msgid "mentions"
+msgstr "атап өтулер"
+
+#: .\apps\comments\models.py:93
+msgid "Like"
+msgstr "Ұнайды"
+
+#: .\apps\comments\models.py:94
+msgid "Love"
+msgstr "Жақсы көремін"
+
+#: .\apps\comments\models.py:95
+msgid "Laugh"
+msgstr "Күлкі"
+
+#: .\apps\comments\models.py:96
+msgid "Sad"
+msgstr "Мұң"
+
+#: .\apps\comments\models.py:110
+msgid "kind"
+msgstr "түрі"
+
+#: .\apps\comments\models.py:115
+msgid "reaction"
+msgstr "реакция"
+
+#: .\apps\comments\permissions.py:19
 msgid "You are not a participant of this project."
 msgstr "Сіз бұл жобаның қатысушысы емессіз."
 
-#: apps/comments/permissions.py
+#: .\apps\comments\permissions.py:44
 msgid "Only the author or a project admin can change this comment."
 msgstr "Бұл пікірді тек автор немесе жоба әкімшісі өзгерте алады."
 
-#: apps/comments/views.py
+#: .\apps\comments\serializers.py:74
+msgid "You have no access to this task."
+msgstr "Сізде бұл тапсырмаға қол жеткізу құқығы жоқ."
+
+#: .\apps\comments\serializers.py:87
+msgid "Task cannot be changed."
+msgstr "Тапсырманы өзгертуге болмайды."
+
+#: .\apps\comments\serializers.py:102
 msgid "Query parameter 'task' is required."
 msgstr "'task' сұраныс параметрі міндетті."
 
-#: apps/comments/tasks.py
+#: .\apps\comments\tasks.py:36
+#, python-format
 msgid "%(author)s mentioned you"
 msgstr "%(author)s сізді атап өтті"
 
-#: apps/comments/tasks.py
+#: .\apps\comments\tasks.py:37
+#, python-format
 msgid "Task «%(task)s»: %(text)s"
 msgstr "«%(task)s» тапсырмасы: %(text)s"
 
-#: apps/comments/tasks.py
+#: .\apps\comments\tasks.py:62
+#, python-format
 msgid "New comment on «%(task)s»"
 msgstr "«%(task)s» тапсырмасына жаңа пікір"
 
-#: apps/comments/tasks.py
+#: .\apps\comments\tasks.py:89
 msgid "Daily comments digest"
 msgstr "Пікірлердің күнделікті жиынтығы"
 
-#: apps/comments/tasks.py
+#: .\apps\comments\tasks.py:91
+#, python-format
 msgid "%(count)d new comment on your tasks in the last 24 hours."
 msgid_plural "%(count)d new comments on your tasks in the last 24 hours."
 msgstr[0] "Соңғы 24 сағатта тапсырмаларыңызға %(count)d жаңа пікір қалдырылды."

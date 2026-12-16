@@ -1,4 +1,3 @@
-
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -121,6 +120,7 @@ class ProjectTests(TestCase):
         self.assertFalse(
             Project.objects.filter(pk=self.project.pk).exists()
         )
+
     def test_cannot_create_project_with_past_deadline(self) -> None:
         self.client.force_login(self.owner)
 

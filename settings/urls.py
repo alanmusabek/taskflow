@@ -21,7 +21,7 @@ urlpatterns = [
     path("tasks/", include("apps.tasks.urls")),
     # REST API
     path("api/accounts/", include("apps.accounts.urls")),
-    path("api/", include("apps.projects.api_urls")),
+    path("api/projects/", include("apps.projects.api_urls")),
     path("api/teams/", include("apps.teams.urls")),
     path("api/tasks/", include("apps.tasks.api_urls")),
     path("api/comments/", include("apps.comments.urls")),

@@ -1,12 +1,20 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.projects.models import Project
+from apps.tasks.caches import TaskStatsCacheAccessor
+from apps.tasks.forms import TaskAdminForm
+from apps.tasks.models import Label, TimeEntry
+from apps.tasks.tasks import send_overdue_tasks_digest
 from apps.teams.models import Membership, Team
 
 from .models import Task, TaskStatus
@@ -182,20 +190,10 @@ class TaskAdminTests(BaseCase):
 # ----------------------------------------------
 # REST API, signals, emails
 #
-from unittest.mock import patch
-
-from django.core import mail
-from django.db import IntegrityError, transaction
-
-from rest_framework.test import APIClient
-
-from apps.tasks.caches import TaskStatsCacheAccessor
-from apps.tasks.forms import TaskAdminForm
-from apps.tasks.models import Label, TimeEntry
-from apps.tasks.tasks import send_overdue_tasks_digest
 
 TASKS_URL = "/api/tasks/v1/tasks"
 LABELS_URL = "/api/tasks/v1/labels"
+TIME_ENTRIES_URL = "/api/tasks/v1/time-entries"
 EMAIL_TASK = "apps.tasks.signals.send_task_assigned_email.delay"
 
 
@@ -235,6 +233,21 @@ class TaskApiTests(BaseCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["by_status"]["to_do"], 1)
 
+    def test_detail_has_nested_objects(self):
+        r = self.api.get(f"{TASKS_URL}/{self.task.pk}")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["project"]["name"], self.project.name)
+        self.assertEqual(r.data["created_by"]["email"], self.task.created_by.email)
+        self.assertEqual(r.data["labels"], [])
+
+    def test_create_publishes_event(self):
+        with patch("apps.tasks.signals.publish_task_event") as publish, \
+                self.captureOnCommitCallbacks(execute=True):
+            r = self.api.post(TASKS_URL, {"title": "Event", "project": self.project.pk}, format="json")
+        self.assertEqual(r.status_code, 201)
+        publish.assert_called_once()
+        self.assertEqual(publish.call_args.args[0], "task.created")
+
     def test_only_owner_creates_labels(self):
         data = {"name": "bug", "project": self.project.pk}
         self.assertEqual(self.api.post(LABELS_URL, data, format="json").status_code, 201)
@@ -244,6 +257,75 @@ class TaskApiTests(BaseCase):
         r = member_api.post(LABELS_URL, {**data, "name": "feature"}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("project", r.data)
+
+    def test_list_has_nested_objects_and_comments_count(self):
+        label = Label.objects.create(name="bug", project=self.project)
+        self.task.labels.add(label)
+        r = self.api.get(TASKS_URL)
+        self.assertEqual(r.status_code, 200)
+        task = r.data["results"][0]
+        self.assertEqual(task["assignee"]["email"], self.member.email)
+        self.assertEqual(task["labels"][0]["name"], "bug")
+        self.assertEqual(task["comments_count"], 0)
+
+    def test_list_has_no_n_plus_one(self):
+        for i in range(5):
+            task = Task.objects.create(
+                title=f"Task {i}", project=self.project, created_by=self.owner, assignee=self.member
+            )
+            task.labels.add(Label.objects.create(name=f"label {i}", project=self.project))
+        with self.assertNumQueries(3):
+            self.api.get(f"{TASKS_URL}?page_size=2")
+        with self.assertNumQueries(3):
+            self.api.get(f"{TASKS_URL}?page_size=6")
+
+    def test_wrong_filters_give_400(self):
+        too_big = "99999999999999999999"
+        self.assertEqual(self.api.get(f"{TASKS_URL}?project={too_big}").status_code, 400)
+        self.assertEqual(self.api.get(f"{TASKS_URL}?status=wrong").status_code, 400)
+        self.assertEqual(self.api.get(f"{LABELS_URL}?project={too_big}").status_code, 400)
+        self.assertEqual(self.api.get(f"{TIME_ENTRIES_URL}?task={too_big}").status_code, 400)
+
+    def test_filter_by_project_and_status(self):
+        r = self.api.get(f"{TASKS_URL}?project={self.project.pk}&status=to_do")
+        self.assertEqual(r.data["count"], 1)
+        r = self.api.get(f"{TASKS_URL}?project=12345")
+        self.assertEqual(r.data["count"], 0)
+
+    def test_task_of_another_project_is_404(self):
+        outsider_api = APIClient()
+        outsider_api.force_authenticate(self.outsider)
+        url = f"{TASKS_URL}/{self.task.pk}"
+        self.assertEqual(outsider_api.get(url).status_code, 404)
+        self.assertEqual(outsider_api.patch(url, {"title": "New"}, format="json").status_code, 404)
+        self.assertEqual(outsider_api.delete(url).status_code, 404)
+
+    def test_member_can_read_but_not_delete_a_task(self):
+        other_task = Task.objects.create(title="Owner's", project=self.project, created_by=self.owner)
+        member_api = APIClient()
+        member_api.force_authenticate(self.member)
+        url = f"{TASKS_URL}/{other_task.pk}"
+        self.assertEqual(member_api.get(url).status_code, 200)
+        self.assertEqual(member_api.delete(url).status_code, 403)
+
+    def test_rename_label_to_existing_name_gives_400(self):
+        Label.objects.create(name="bug", project=self.project)
+        label = Label.objects.create(name="ui", project=self.project)
+        r = self.api.patch(f"{LABELS_URL}/{label.pk}", {"name": "bug"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("name", r.data)
+        r = self.api.patch(f"{LABELS_URL}/{label.pk}", {"name": "ui", "color": "#ff0000"}, format="json")
+        self.assertEqual(r.status_code, 200)
+
+    def test_errors_are_translated(self):
+        r = self.api.post(
+            TASKS_URL,
+            {"title": "Old", "project": self.project.pk, "due_date": "2000-01-01"},
+            format="json",
+            HTTP_ACCEPT_LANGUAGE="ru",
+        )
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["due_date"], ["Срок не может быть раньше даты создания."])
 
 
 class TaskSignalTests(BaseCase):

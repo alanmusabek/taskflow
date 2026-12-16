@@ -5,13 +5,35 @@ from django.utils.translation import gettext
 
 from rest_framework.serializers import (
     ChoiceField,
+    IntegerField,
     ModelSerializer,
     Serializer,
     ValidationError,
 )
 
+from apps.abstracts.decorators import MAX_OBJECT_ID
+from apps.accounts.serializers import UserShortSerializer
+from apps.projects.models import Project
 from apps.tasks.access import can_access_project
-from apps.tasks.models import Label, Task, TaskStatus, TimeEntry
+from apps.tasks.models import Label, Task, TaskPriority, TaskStatus, TimeEntry
+
+
+class ProjectShortSerializer(ModelSerializer):
+    """The project inside a task: id and name, not only the id."""
+
+    class Meta:
+        model = Project
+        fields = ("id", "name")
+        read_only_fields = fields
+
+
+class LabelShortSerializer(ModelSerializer):
+    """A label inside a task."""
+
+    class Meta:
+        model = Label
+        fields = ("id", "name", "color")
+        read_only_fields = fields
 
 
 # ----------------------------------------------
@@ -59,8 +81,24 @@ class TaskBaseSerializer(ModelSerializer):
             raise ValidationError(error.message_dict)
 
 
+class TaskQuerySerializer(Serializer):
+    """Filters of the task list: ?project=1&status=done&priority=high"""
+
+    project = IntegerField(required=False, min_value=1, max_value=MAX_OBJECT_ID)
+    status = ChoiceField(choices=TaskStatus.choices, required=False)
+    priority = ChoiceField(choices=TaskPriority.choices, required=False)
+
+
 class TaskListSerializer(TaskBaseSerializer):
-    """Serializer for listing Task instances."""
+    """
+    Serializer for listing Task instances.
+    The project, the assignee and the labels are objects, comments_count comes from annotate().
+    """
+
+    project = ProjectShortSerializer(read_only=True)
+    assignee = UserShortSerializer(read_only=True)
+    labels = LabelShortSerializer(many=True, read_only=True)
+    comments_count = IntegerField(read_only=True)
 
     class Meta(TaskBaseSerializer.Meta):
         """
@@ -75,11 +113,21 @@ class TaskListSerializer(TaskBaseSerializer):
             "status",
             "priority",
             "due_date",
+            "labels",
+            "comments_count",
         )
 
 
 class TaskDetailSerializer(TaskBaseSerializer):
-    """Serializer for displaying detail Task instances."""
+    """
+    Serializer for displaying detail Task instances.
+    The project, the users and the labels are objects inside the task.
+    """
+
+    project = ProjectShortSerializer(read_only=True)
+    assignee = UserShortSerializer(read_only=True)
+    created_by = UserShortSerializer(read_only=True)
+    labels = LabelShortSerializer(many=True, read_only=True)
 
     class Meta(TaskBaseSerializer.Meta):
         """
@@ -155,6 +203,12 @@ class TaskStatusSerializer(Serializer):
 # ----------------------------------------------
 # Label
 #
+class LabelQuerySerializer(Serializer):
+    """Filter of the label list: ?project=1"""
+
+    project = IntegerField(required=False, min_value=1, max_value=MAX_OBJECT_ID)
+
+
 class LabelBaseSerializer(ModelSerializer):
     """Base serializer for Label model."""
 
@@ -197,7 +251,7 @@ class LabelCreateSerializer(LabelBaseSerializer):
             "project",
         )
 
-    def validate_project(self, value):
+    def validate_project(self, value: Project) -> Project:
         """Only the project owner (or a superuser) can add labels to it,
         the same rule as for changing and deleting labels."""
         user = self.context["request"].user
@@ -219,10 +273,24 @@ class LabelUpdateSerializer(LabelBaseSerializer):
             "color",
         )
 
+    def validate_name(self, value: str) -> str:
+        """Two labels of one project can't have the same name."""
+        label: Label = self.instance
+        same_name = Label.objects.filter(project_id=label.project_id, name=value).exclude(id=label.id)
+        if same_name.exists():
+            raise ValidationError(gettext("The project already has a label with this name."))
+        return value
+
 
 # ----------------------------------------------
 # TimeEntry
 #
+class TimeEntryQuerySerializer(Serializer):
+    """Filter of the time entry list: ?task=1"""
+
+    task = IntegerField(required=False, min_value=1, max_value=MAX_OBJECT_ID)
+
+
 class TimeEntryBaseSerializer(ModelSerializer):
     """Base serializer for TimeEntry model."""
 
@@ -249,6 +317,25 @@ class TimeEntryListSerializer(TimeEntryBaseSerializer):
             "user",
             "minutes",
             "spent_on",
+        )
+
+
+class TimeEntryDetailSerializer(TimeEntryBaseSerializer):
+    """Serializer for displaying detail TimeEntry instances."""
+
+    class Meta(TimeEntryBaseSerializer.Meta):
+        """
+        Meta data of the Serializer.
+        """
+
+        fields = (
+            "id",
+            "task",
+            "user",
+            "minutes",
+            "note",
+            "spent_on",
+            "created_at",
         )
 
 

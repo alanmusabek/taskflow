@@ -38,11 +38,11 @@ def validate_serializer_data(
 
         @wraps(func)
         def wrapper(
-            self,
+            self: Any,
             request: DRFRequest,
             *args: tuple[Any, ...],
             **kwargs: dict[Any, Any],
-        ):
+        ) -> DRFResponse:
             """Validate the request data using the provided serializer class."""
             local_context: dict[str, Any] = {"request": request}
 

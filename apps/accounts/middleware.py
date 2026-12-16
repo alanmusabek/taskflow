@@ -1,4 +1,7 @@
+from typing import Any, Callable
+
 from django.conf import settings
+from django.http import HttpRequest, HttpResponse
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
 from rest_framework_simplejwt.exceptions import TokenError
@@ -16,11 +19,11 @@ class UserLanguageMiddleware:
       4. English (LANGUAGE_CODE)
     """
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
         self.supported = {code for code, _name in settings.LANGUAGES}
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponse:
         language = self.get_language(request)
         translation.activate(language)
         request.LANGUAGE_CODE = language
@@ -31,7 +34,7 @@ class UserLanguageMiddleware:
         patch_vary_headers(response, ("Accept-Language", "Authorization"))
         return response
 
-    def get_language(self, request) -> str:
+    def get_language(self, request: HttpRequest) -> str:
         language = request.GET.get("lang")
         if language in self.supported:
             return language
@@ -44,13 +47,14 @@ class UserLanguageMiddleware:
 
         return translation.get_language_from_request(request)
 
-    def get_user_id(self, request):
+    def get_user_id(self, request: HttpRequest) -> Any | None:
         # JWT users: DRF authenticates them only inside the view, which is
         # after middleware, so read the user id from the token ourselves.
-        header = request.headers.get("Authorization", "")
-        if header.startswith("Bearer "):
+        # Both "Bearer <token>" and "JWT <token>" are accepted, as in SIMPLE_JWT.
+        parts = request.headers.get("Authorization", "").split()
+        if len(parts) == 2 and parts[0] in settings.JWT_HEADER_TYPES:
             try:
-                return AccessToken(header.removeprefix("Bearer "))["user_id"]
+                return AccessToken(parts[1])["user_id"]
             except (TokenError, KeyError):
                 return None
 

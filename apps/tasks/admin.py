@@ -1,5 +1,6 @@
-from django.contrib.admin import ModelAdmin, register
+from django.contrib.admin import ModelAdmin, display, register
 from django.core.handlers.wsgi import WSGIRequest
+from django.db.models import Count, QuerySet
 from django.utils.translation import gettext_lazy
 
 from apps.tasks.forms import TaskAdminForm
@@ -100,15 +101,111 @@ class TaskAdmin(ModelAdmin):
 class LabelAdmin(ModelAdmin):
     """Label admin class configuration."""
 
-    list_display = ("id", "name", "color", "project")
+    list_display = (
+        "id",
+        "name",
+        "color",
+        "project",
+        "tasks_count",
+    )
+    list_display_links = (
+        "id",
+        "name",
+    )
     list_filter = ("project",)
-    search_fields = ("name",)
+    search_fields = (
+        "name",
+        "project__name",
+    )
+    list_select_related = ("project",)
+    fieldsets = (
+        (
+            gettext_lazy("General information"),
+            {
+                "fields": (
+                    "id",
+                    "name",
+                    "color",
+                    "project",
+                )
+            },
+        ),
+    )
+    readonly_fields = ("id",)
+
+    def get_queryset(self, request: WSGIRequest) -> QuerySet[Label]:
+        """Counts the tasks of every label in the same query (no N+1)."""
+        return super().get_queryset(request).annotate(tasks_total=Count("tasks"))
+
+    @display(description=gettext_lazy("tasks"), ordering="tasks_total")
+    def tasks_count(self, obj: Label) -> int:
+        """Number of tasks with this label."""
+        return obj.tasks_total
 
 
 @register(TimeEntry)
 class TimeEntryAdmin(ModelAdmin):
     """TimeEntry admin class configuration."""
 
-    list_display = ("id", "task", "user", "minutes", "spent_on")
-    list_filter = ("spent_on",)
-    list_select_related = ("task", "user")
+    list_display = (
+        "id",
+        "task",
+        "user",
+        "minutes",
+        "spent_on",
+        "created_at",
+    )
+    list_display_links = (
+        "id",
+        "task",
+    )
+    list_filter = (
+        "spent_on",
+        "task__project",
+    )
+    search_fields = (
+        "task__title",
+        "user__email",
+        "note",
+    )
+    list_select_related = (
+        "task",
+        "user",
+    )
+    raw_id_fields = (
+        "task",
+        "user",
+    )
+    date_hierarchy = "spent_on"
+    fieldsets = (
+        (
+            gettext_lazy("General information"),
+            {
+                "fields": (
+                    "id",
+                    "task",
+                    "user",
+                )
+            },
+        ),
+        (
+            gettext_lazy("Time"),
+            {
+                "fields": (
+                    ("minutes", "spent_on"),
+                    "note",
+                )
+            },
+        ),
+        (
+            gettext_lazy("Date and time information"),
+            {
+                "fields": ("created_at",),
+                "classes": ("collapse",),
+            },
+        ),
+    )
+    readonly_fields = (
+        "id",
+        "created_at",
+    )

@@ -7,7 +7,6 @@ from django.db.models import (
     CASCADE,
     CheckConstraint,
     Q,
-    UniqueConstraint,
     PROTECT,
     CharField,
     DateField,
@@ -19,6 +18,7 @@ from django.db.models import (
     PositiveIntegerField,
     TextChoices,
     TextField,
+    UniqueConstraint,
 )
 from django.utils import timezone as django_timezone
 from django.utils.translation import gettext, gettext_lazy
@@ -53,11 +53,13 @@ class Task(Model):
     description = TextField(
         blank=True,
         default="",
+        verbose_name=gettext_lazy("Description"),
     )
     project = ForeignKey(
         to="projects.Project",
         on_delete=PROTECT,
         related_name="tasks",
+        verbose_name=gettext_lazy("Project"),
     )
     assignee = ForeignKey(
         to=settings.AUTH_USER_MODEL,
@@ -65,21 +67,25 @@ class Task(Model):
         null=True,
         blank=True,
         related_name="assigned_tasks",
+        verbose_name=gettext_lazy("Assignee"),
     )
     created_by = ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=PROTECT,
         related_name="created_tasks",
+        verbose_name=gettext_lazy("Created by"),
     )
     status = CharField(
         max_length=STATUS_MAX_LEN,
         choices=TaskStatus,
         default=TaskStatus.TODO,
+        verbose_name=gettext_lazy("Status"),
     )
     priority = CharField(
         max_length=PRIORITY_MAX_LEN,
         choices=TaskPriority,
         default=TaskPriority.MEDIUM,
+        verbose_name=gettext_lazy("Priority"),
     )
     due_date = DateField(
         null=True,
@@ -91,9 +97,10 @@ class Task(Model):
         to="tasks.Label",
         blank=True,
         related_name="tasks",
+        verbose_name=gettext_lazy("Labels"),
     )
-    created_at = DateTimeField(auto_now_add=True)
-    updated_at = DateTimeField(auto_now=True)
+    created_at = DateTimeField(auto_now_add=True, verbose_name=gettext_lazy("Created at"))
+    updated_at = DateTimeField(auto_now=True, verbose_name=gettext_lazy("Updated at"))
 
     class Meta:
         db_table = "tasks"
@@ -110,7 +117,7 @@ class Task(Model):
         return self.title
 
     @classmethod
-    def from_db(cls, db, field_names, values):
+    def from_db(cls, db: str | None, field_names: list[str], values: list[Any]) -> "Task":
         """Remember the stored values so clean() can tell what changed."""
         instance = super().from_db(db, field_names, values)
         instance._loaded_due_date = instance.__dict__.get("due_date")
@@ -190,9 +197,10 @@ class Label(Model):
     NAME_MAX_LEN = 50
     COLOR_MAX_LEN = 7
 
-    name = CharField(max_length=NAME_MAX_LEN)
+    name = CharField(max_length=NAME_MAX_LEN, verbose_name=gettext_lazy("Name"))
     color = CharField(
         max_length=COLOR_MAX_LEN,
+        verbose_name=gettext_lazy("Colour"),
         default="#808080",
         validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")],
         help_text=gettext_lazy("HEX colour, for example #ff0000."),
@@ -201,11 +209,14 @@ class Label(Model):
         to="projects.Project",
         on_delete=CASCADE,
         related_name="labels",
+        verbose_name=gettext_lazy("Project"),
     )
 
     class Meta:
         db_table = "task_labels"
         ordering = ("name",)
+        verbose_name = gettext_lazy("label")
+        verbose_name_plural = gettext_lazy("labels")
         constraints = [
             UniqueConstraint(fields=("project", "name"), name="unique_label_name_in_project"),
         ]
@@ -224,22 +235,27 @@ class TimeEntry(Model):
         to=Task,
         on_delete=CASCADE,
         related_name="time_entries",
+        verbose_name=gettext_lazy("Task"),
     )
     user = ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=PROTECT,
         related_name="time_entries",
+        verbose_name=gettext_lazy("User"),
     )
     minutes = PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(24 * 60)],
+        verbose_name=gettext_lazy("Minutes"),
     )
-    note = CharField(max_length=NOTE_MAX_LEN, blank=True, default="")
-    spent_on = DateField(default=django_timezone.localdate)
-    created_at = DateTimeField(auto_now_add=True)
+    note = CharField(max_length=NOTE_MAX_LEN, blank=True, default="", verbose_name=gettext_lazy("Note"))
+    spent_on = DateField(default=django_timezone.localdate, verbose_name=gettext_lazy("Spent on"))
+    created_at = DateTimeField(auto_now_add=True, verbose_name=gettext_lazy("Created at"))
 
     class Meta:
         db_table = "time_entries"
         ordering = ("-id",)
+        verbose_name = gettext_lazy("time entry")
+        verbose_name_plural = gettext_lazy("time entries")
         constraints = [
             CheckConstraint(
                 condition=Q(minutes__gte=1) & Q(minutes__lte=24 * 60),

@@ -3,6 +3,7 @@ from typing import Any, Optional
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
+from apps.projects.models import Project
 from apps.teams.models import Membership
 
 
@@ -19,14 +20,16 @@ class TaskStatsCacheAccessor:
 
     @classmethod
     def get(cls, user_id: int | str) -> Optional[dict[str, Any]]:
+        """The saved stats of the user, or None if there are none."""
         return cache.get(cls.make_key(user_id))
 
     @classmethod
     def set(cls, user_id: int | str, data: dict[str, Any]) -> None:
+        """Saves the stats of the user for TIMEOUT seconds."""
         cache.set(cls.make_key(user_id), data, timeout=cls.TIMEOUT)
 
     @classmethod
-    def delete_for_project(cls, project) -> None:
+    def delete_for_project(cls, project: Project) -> None:
         """Stats of everyone who sees this project: owner, team members, superusers."""
         user_ids: set[int] = {project.owner_id}
         user_ids.update(

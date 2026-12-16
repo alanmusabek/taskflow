@@ -1,0 +1,134 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TaskFlow 1.0\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+msgid "General information"
+msgstr "Основная информация"
+
+msgid "Date and time information"
+msgstr "Дата и время"
+
+msgid "members"
+msgstr "участники"
+
+msgid "Make selected members team leads"
+msgstr "Сделать выбранных лидерами команды"
+
+#, python-format
+msgid "%(count)d member(s) updated."
+msgstr "Обновлено участников: %(count)d."
+
+msgid "Make selected members ordinary members"
+msgstr "Сделать выбранных обычными участниками"
+
+msgid "time"
+msgstr "время"
+
+msgid "Upcoming"
+msgstr "Предстоящие"
+
+msgid "Past"
+msgstr "Прошедшие"
+
+msgid "Schedule"
+msgstr "Расписание"
+
+msgid "Teams"
+msgstr "Команды"
+
+msgid "name"
+msgstr "название"
+
+msgid "description"
+msgstr "описание"
+
+msgid "project"
+msgstr "проект"
+
+msgid "created at"
+msgstr "создано"
+
+msgid "team"
+msgstr "команда"
+
+msgid "teams"
+msgstr "команды"
+
+msgid "Member"
+msgstr "Участник"
+
+msgid "Team lead"
+msgstr "Лидер команды"
+
+msgid "user"
+msgstr "пользователь"
+
+msgid "role"
+msgstr "роль"
+
+msgid "joined at"
+msgstr "дата вступления"
+
+msgid "membership"
+msgstr "участие в команде"
+
+msgid "memberships"
+msgstr "участия в командах"
+
+msgid "title"
+msgstr "заголовок"
+
+msgid "agenda"
+msgstr "повестка"
+
+msgid "scheduled at"
+msgstr "время встречи"
+
+msgid "created by"
+msgstr "создал"
+
+msgid "team meeting"
+msgstr "встреча команды"
+
+msgid "team meetings"
+msgstr "встречи команды"
+
+msgid "Only the team lead or the project owner can do this."
+msgstr "Это может сделать только лидер команды или владелец проекта."
+
+msgid "This user is already in the team."
+msgstr "Этот пользователь уже в команде."
+
+msgid "The project already has a team with this name."
+msgstr "В проекте уже есть команда с таким названием."
+
+msgid "The meeting time must be in the future."
+msgstr "Время встречи должно быть в будущем."
+
+#, python-format
+msgid "Meeting soon: %(title)s"
+msgstr "Скоро встреча: %(title)s"
+
+#, python-format
+msgid "The meeting \"%(title)s\" of the team %(team)s starts at %(time)s."
+msgstr "Встреча «%(title)s» команды %(team)s начнётся в %(time)s."
+
+#, python-format
+msgid "- %(time)s %(title)s (%(team)s)"
+msgstr "- %(time)s %(title)s (%(team)s)"
+
+msgid "Your meetings for today"
+msgstr "Ваши встречи на сегодня"
+
+msgid "Only the project owner can create a team."
+msgstr "Создать команду может только владелец проекта."
+
+msgid "Member not found."
+msgstr "Участник не найден."

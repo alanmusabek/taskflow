@@ -1,0 +1,134 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TaskFlow 1.0\n"
+"Language-Team: Kazakh\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "General information"
+msgstr "Негізгі ақпарат"
+
+msgid "Date and time information"
+msgstr "Күні мен уақыты"
+
+msgid "members"
+msgstr "қатысушылар"
+
+msgid "Make selected members team leads"
+msgstr "Таңдалғандарды команда жетекшісі ету"
+
+#, python-format
+msgid "%(count)d member(s) updated."
+msgstr "%(count)d қатысушы жаңартылды."
+
+msgid "Make selected members ordinary members"
+msgstr "Таңдалғандарды қарапайым қатысушы ету"
+
+msgid "time"
+msgstr "уақыты"
+
+msgid "Upcoming"
+msgstr "Алдағы"
+
+msgid "Past"
+msgstr "Өткен"
+
+msgid "Schedule"
+msgstr "Кесте"
+
+msgid "Teams"
+msgstr "Командалар"
+
+msgid "name"
+msgstr "атауы"
+
+msgid "description"
+msgstr "сипаттама"
+
+msgid "project"
+msgstr "жоба"
+
+msgid "created at"
+msgstr "құрылған уақыты"
+
+msgid "team"
+msgstr "команда"
+
+msgid "teams"
+msgstr "командалар"
+
+msgid "Member"
+msgstr "Қатысушы"
+
+msgid "Team lead"
+msgstr "Команда жетекшісі"
+
+msgid "user"
+msgstr "пайдаланушы"
+
+msgid "role"
+msgstr "рөлі"
+
+msgid "joined at"
+msgstr "қосылған уақыты"
+
+msgid "membership"
+msgstr "командаға мүшелік"
+
+msgid "memberships"
+msgstr "командаларға мүшелік"
+
+msgid "title"
+msgstr "тақырыбы"
+
+msgid "agenda"
+msgstr "күн тәртібі"
+
+msgid "scheduled at"
+msgstr "кездесу уақыты"
+
+msgid "created by"
+msgstr "құрған"
+
+msgid "team meeting"
+msgstr "команда кездесуі"
+
+msgid "team meetings"
+msgstr "команда кездесулері"
+
+msgid "Only the team lead or the project owner can do this."
+msgstr "Мұны тек команда жетекшісі немесе жоба иесі істей алады."
+
+msgid "This user is already in the team."
+msgstr "Бұл пайдаланушы командада бар."
+
+msgid "The project already has a team with this name."
+msgstr "Жобада осындай атаулы команда бар."
+
+msgid "The meeting time must be in the future."
+msgstr "Кездесу уақыты болашақта болуы керек."
+
+#, python-format
+msgid "Meeting soon: %(title)s"
+msgstr "Кездесу жақында: %(title)s"
+
+#, python-format
+msgid "The meeting \"%(title)s\" of the team %(team)s starts at %(time)s."
+msgstr "%(team)s командасының «%(title)s» кездесуі %(time)s басталады."
+
+#, python-format
+msgid "- %(time)s %(title)s (%(team)s)"
+msgstr "- %(time)s %(title)s (%(team)s)"
+
+msgid "Your meetings for today"
+msgstr "Бүгінгі кездесулеріңіз"
+
+msgid "Only the project owner can create a team."
+msgstr "Команданы тек жоба иесі құра алады."
+
+msgid "Member not found."
+msgstr "Қатысушы табылмады."

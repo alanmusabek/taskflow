@@ -234,3 +234,23 @@ Celery: `send_deadline_reminders` (daily 09:00 Almaty time),
 Translations: English, Russian, Kazakh (`apps/projects/locale`).
 
 Tests: `python manage.py test apps.projects --settings=settings.env.test`
+
+## Teams API - /api/teams/v1/ (Teams / Yerdaulet)
+Models: `Team`, `Membership` (role: member / lead), `TeamMeeting`.
+Team members can read. The team lead and the project owner can change. Others get 404.
+The rules are in one place: `apps/teams/services.py`.
+| Method | URL | Description | Rate limit |
+|---|---|---|---|
+| GET | teams | `?project=`, `?search=`; `members_count`, `meetings_count` from `annotate()` | - |
+| POST | teams | Create (project owner), I become the lead | 10/m |
+| GET / PATCH / DELETE | teams/{id} | Detail with members inside / update / delete | - |
+| GET / POST | teams/{id}/members | Members / add `{user, role}` | 20/m |
+| PATCH / DELETE | teams/{id}/members/{member_id} | Change the role / remove | - |
+| CRUD | meetings | `?team=`, `?upcoming=true`; the time must be in the future | 10/m |
+Celery: `send_meeting_reminder` (on demand, `apply_async(eta=...)` one hour before the meeting;
+an old reminder does nothing if the meeting was moved), `send_daily_meetings_digest`
+(every day 08:00 Almaty time, `CELERY_BEAT_SCHEDULE`).
+Live events: `team.created`, `team.member_added`, `team.meeting_created`.
+Translations: English, Russian, Kazakh (`apps/teams/locale`).
+Postman: `docs/taskflow-teams.postman_collection.json`.
+Tests: `python manage.py test apps.teams --settings=settings.env.test`

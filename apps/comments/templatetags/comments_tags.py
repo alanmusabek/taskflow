@@ -1,12 +1,15 @@
+from typing import Any
+
 from django import template
 
 from apps.comments.access import can_access_task, can_modify_comment
+from apps.tasks.models import Task
 
 register = template.Library()
 
 
 @register.inclusion_tag("comments/_task_comments.html", takes_context=True)
-def task_comments(context, task):
+def task_comments(context: dict[str, Any], task: Task) -> dict[str, Any]:
     """Comments of a task to embed into the task detail page.
 
     The block reads and writes comments through the REST API

@@ -301,6 +301,15 @@ class LanguageTests(BaseTestCase):
 
         self.assertEqual(response["Content-Language"], "kk")
 
+    def test_language_from_user_profile_with_jwt_header(self) -> None:
+        self.create_user(preferred_language="ru")
+        access = self.login().json()["access"]
+
+        response = self.client.get(reverse("user-me"), HTTP_AUTHORIZATION=f"JWT {access}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Language"], "ru")
+
     def test_language_is_cached(self) -> None:
         user = self.create_user(preferred_language="ru")
 

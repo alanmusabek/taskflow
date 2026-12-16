@@ -264,3 +264,22 @@ Translations: English, Russian, Kazakh (`apps/teams/locale`).
 Postman: `docs/taskflow-teams.postman_collection.json`.
 Tests: `python manage.py test apps.teams --settings=settings.env.test`
 
+## Comments API - /api/comments/v1/ (Comments / Temirlan)
+Models: `Comment`, `Mention` (made automatically from `@email` in the text), `Reaction` (like / love / laugh / sad).
+Participants of the task's project can read, write and react. Only the author or a project admin
+can edit or delete a comment. Others get 404.
+| Method | URL | Description | Rate limit |
+|---|---|---|---|
+| GET | comments | `?task=`, `?author=`, `?search=`; the author is an object | - |
+| POST | comments | Create `{task, content}`; mentions are found in the text | 20/m |
+| GET / PATCH / DELETE | comments/{id} | Detail / edit / delete | - |
+| POST | comments/{id}/react | `{kind}`; the same kind a second time removes it | 30/m |
+| GET | comments/{id}/reactions | Reaction counters, cached in Redis | - |
+| GET | comments/count | `?task=`; number of comments of a task, cached in Redis | - |
+| GET | comments/my-mentions | Comments where I am mentioned | - |
+Celery: `notify_task_assignee` and `notify_mentioned_users` (on demand, after a new comment),
+`send_daily_comment_digest` (every day 08:00 Almaty time, `CELERY_BEAT_SCHEDULE`).
+Live events: `comment.created`.
+Translations: English, Russian, Kazakh (`apps/comments/locale`).
+Postman: `docs/taskflow-comments.postman_collection.json`.
+Tests: `python manage.py test apps.comments --settings=settings.env.test`

@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
 from django.views.decorators.http import require_http_methods
@@ -12,7 +13,8 @@ from .forms import TaskForm
 from .models import Task, TaskPriority, TaskStatus
 
 
-def _get_project_for_user(request, project_pk):
+def _get_project_for_user(request: HttpRequest, project_pk: int) -> Project:
+    """The project, if the user can see it. Else 404 or 403."""
     project = get_object_or_404(Project, pk=project_pk)
 
     if not can_access_project(request.user, project):
@@ -21,7 +23,8 @@ def _get_project_for_user(request, project_pk):
     return project
 
 
-def _get_task_for_user(request, pk, manage=False):
+def _get_task_for_user(request: HttpRequest, pk: int, manage: bool = False) -> Task:
+    """The task, if the user can see it (and change it, when manage=True). Else 404 or 403."""
     task = get_object_or_404(
         Task.objects.select_related("project", "assignee", "created_by"),
         pk=pk,
@@ -37,7 +40,7 @@ def _get_task_for_user(request, pk, manage=False):
 
 
 @login_required
-def my_tasks(request):
+def my_tasks(request: HttpRequest) -> HttpResponse:
     """Tasks assigned to the current user."""
     tasks = Task.objects.filter(assignee=request.user).select_related("project")
 
@@ -57,7 +60,7 @@ def my_tasks(request):
 
 
 @login_required
-def task_list(request, project_pk):
+def task_list(request: HttpRequest, project_pk: int) -> HttpResponse:
     """All tasks of a project with optional filters (?status=&priority=&q=)."""
     project = _get_project_for_user(request, project_pk)
 
@@ -94,7 +97,8 @@ def task_list(request, project_pk):
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def task_create(request, project_pk):
+def task_create(request: HttpRequest, project_pk: int) -> HttpResponse:
+    """Page with the form for a new task of the project."""
     project = _get_project_for_user(request, project_pk)
 
     # Project and creator are set before validation so Task.clean()
@@ -118,7 +122,8 @@ def task_create(request, project_pk):
 
 
 @login_required
-def task_detail(request, pk):
+def task_detail(request: HttpRequest, pk: int) -> HttpResponse:
+    """Page of one task."""
     task = _get_task_for_user(request, pk)
 
     return render(
@@ -133,7 +138,8 @@ def task_detail(request, pk):
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def task_update(request, pk):
+def task_update(request: HttpRequest, pk: int) -> HttpResponse:
+    """Page with the form for changing a task."""
     task = _get_task_for_user(request, pk, manage=True)
 
     form = TaskForm(
@@ -160,7 +166,8 @@ def task_update(request, pk):
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def task_delete(request, pk):
+def task_delete(request: HttpRequest, pk: int) -> HttpResponse:
+    """Asks to confirm, then deletes the task."""
     task = _get_task_for_user(request, pk, manage=True)
     project_pk = task.project_id
 

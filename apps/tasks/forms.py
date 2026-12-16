@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils.translation import gettext, gettext_lazy
 from django.forms import DateInput, ModelForm, Textarea, TextInput
 
+from apps.projects.models import Project
 from apps.tasks.models import Task
 
 
@@ -51,7 +52,8 @@ class TaskAdminForm(ModelForm):
 class TaskForm(ModelForm):
     """Task form for regular users (create / edit inside a project)."""
 
-    def __init__(self, *args, project=None, **kwargs):
+    def __init__(self, *args: Any, project: Project | None = None, **kwargs: Any) -> None:
+        """Only participants of the project can be chosen as the assignee."""
         super().__init__(*args, **kwargs)
 
         if project is not None:
